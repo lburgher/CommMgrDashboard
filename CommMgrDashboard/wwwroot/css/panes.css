@@ -1,0 +1,138 @@
+/* ============================================================
+   Panes page: the toolbar and the grid of panes.
+   Each pane's bar takes its database's color (--pane-color).
+   ============================================================ */
+
+.panes-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #fff;
+    border-bottom: 1px solid #e7eaec;
+    margin: 0 -15px;
+}
+
+.panes-toolbar-label {
+    font-weight: 600;
+    color: #676a6c;
+}
+
+.panes-hint {
+    color: #888;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.panes-toolbar .btn.active {
+    background-color: #1b6ec2;
+    border-color: #1b6ec2;
+}
+
+    .panes-toolbar .btn.active .layout-icon i {
+        background-color: #fff;
+    }
+
+/* --- Little drawings of each layout on the buttons --- */
+
+.layout-icon {
+    display: inline-grid;
+    gap: 2px;
+    width: 26px;
+    height: 18px;
+    vertical-align: middle;
+}
+
+    .layout-icon i {
+        background-color: #6c757d;
+        border-radius: 1px;
+    }
+
+.l-1 { grid-template: 1fr / 1fr; }
+.l-2v { grid-template: 1fr / 1fr 1fr; }
+.l-2h { grid-template: 1fr 1fr / 1fr; }
+.l-3v { grid-template: 1fr / 1fr 1fr 1fr; }
+.l-4 { grid-template: 1fr 1fr / 1fr 1fr; }
+
+/* --- The grid of panes --- */
+
+.panes {
+    display: grid;
+    gap: 8px;
+    padding: 8px 0;
+    height: calc(100vh - 110px);
+    min-height: 400px;
+}
+
+    .panes.layout-1 { grid-template: 1fr / 1fr; }
+    .panes.layout-2v { grid-template: 1fr / 1fr 1fr; }
+    .panes.layout-2h { grid-template: 1fr 1fr / 1fr; }
+    .panes.layout-3v { grid-template: 1fr / 1fr 1fr 1fr; }
+    .panes.layout-4 { grid-template: 1fr 1fr / 1fr 1fr; }
+
+    /* One pane filling the window. */
+    .panes.has-max { grid-template: 1fr / 1fr; }
+
+        .panes.has-max .pane:not(.maximized) {
+            display: none;
+        }
+
+.pane {
+    --pane-color: #546E7A;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: #fff;
+    border: 3px solid var(--pane-color);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.pane-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 6px;
+    background-color: var(--pane-color);
+    color: #fff;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.pane-number {
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 3px;
+    padding: 0 6px;
+}
+
+.pane-title {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pane-protected .pane-title::before {
+    content: "\f132  ";   /* fa-shield */
+    font-family: FontAwesome;
+}
+
+.pane-tool {
+    background: transparent;
+    border: none;
+    color: #fff;
+    padding: 0 5px;
+    cursor: pointer;
+    opacity: 0.85;
+}
+
+    .pane-tool:hover {
+        opacity: 1;
+    }
+
+.pane-frame {
+    flex: 1;
+    width: 100%;
+    border: 0;
+}

@@ -20,8 +20,11 @@ public class DashboardController(
     ILogger<DashboardController> logger)
     : Controller
 {
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    /// <param name="embed">1 = this page is one pane of the Panes page: no top bar, a compact header.</param>
+    public async Task<IActionResult> Index(string embed, CancellationToken cancellationToken)
     {
+        ViewData["Embed"] = embed == "1";
+
         if (!dbConnectionFactory.IsConfigured)
         {
             ViewBag.Problems = targets.Problems;
@@ -53,6 +56,28 @@ public class DashboardController(
         vm.RejectedKey = currentTarget.RejectedKey;
         vm.Targets = await targets.ListAsync(findPrevious: false, cancellationToken);
         return View(vm);
+    }
+
+    /// <summary>
+    /// Several dashboards side by side, each with its own database and tab. Each pane is this
+    /// app's own page, embedded (Index?embed=1), so it refreshes on its own.
+    /// </summary>
+    public async Task<IActionResult> Panes(CancellationToken cancellationToken)
+    {
+        // The Panes page itself belongs to no single database: no colors, no "current database" label.
+        ViewData["Target"] = null;
+
+        var list = await targets.ListAsync(findPrevious: false, cancellationToken);
+        if (list.Count == 0)
+        {
+            ViewBag.Problems = targets.Problems;
+            ViewBag.SqlDanceFolder = targets.SqlDanceFolder;
+            ViewBag.CatalogFolder = targets.CatalogFolder;
+            return View("NotConfigured");
+        }
+
+        ViewBag.DefaultKey = (await targets.DefaultAsync(cancellationToken))?.Key ?? list[0].Key;
+        return View(list);
     }
 
     /// <summary>

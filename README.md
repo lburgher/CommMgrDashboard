@@ -29,6 +29,20 @@ The database picker in the header lists the databases from **SqlCatalog**, which
 
 A single connection string in `appsettings.Local.json` still works too; it shows in the picker as LOCAL.
 
+## Panes
+
+**Panes** in the top bar (or `/Dashboard/Panes`) shows several dashboards at once:
+one, two side by side, two stacked, three side by side, or four (two by two).
+
+- Each pane is a full dashboard with its **own database and tab**. Pick them inside the pane, as on the single page.
+  Each pane refreshes on its own, with its own auto-refresh settings.
+- Each pane's bar takes its database's color, with a shield on Live.
+- The bar's buttons: **reload** the pane, **fill the window** with it (click again to go back), and **open it as a full page** in a new browser tab.
+  Middle-click or Ctrl+click a tab inside a pane does the same for that tab.
+- The layout and every pane's database and tab are kept in the address, so a bookmark brings back the same set,
+  and in the browser, so `/Dashboard/Panes` opens the way you left it.
+- Switching to fewer panes hides the extra ones without forgetting them; switching back brings them back.
+
 ## Settings
 
 In `appsettings.json`, under `Dashboard`:
@@ -73,5 +87,5 @@ so a change in either one shows up in both.
 | `Data` | `DashboardRepository` (every SQL statement); the database picker's targets and connections (`SqlConnectionFactory.cs`) |
 | `Models` | The view models and DTOs, copied from ADS.Models/Dashboard |
 | `Views/Dashboard` | The page and its partials, copied from ADS with small changes |
-| `wwwroot/js`, `wwwroot/css` | `dashboard.js` and `dashboard.css` from ADS, plus the few shared helpers they need |
+| `wwwroot/js`, `wwwroot/css` | `dashboard.js` and `dashboard.css` from ADS, plus the few shared helpers they need; `panes.js` / `panes.css` for the Panes page |
 | `wwwroot/lib` | jQuery, Bootstrap 4.5, Popper, toastr, Summernote and the Inspinia theme, copied from the ADS repo |

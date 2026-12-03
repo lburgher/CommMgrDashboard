@@ -2,6 +2,9 @@
 @inject Microsoft.Extensions.Options.IOptions<CommMgrDashboard.Infrastructure.DashboardOptions> DashboardOptions
 @{
     var target = ViewData["Target"] as TargetDatabase;
+
+    // Embedded: the page is one pane of the Panes page, so it leaves out the top bar.
+    var embed = ViewData["Embed"] as bool? == true;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -30,21 +33,28 @@
         }
     </style>
 </head>
-<body class="top-navigation @(target?.Protected == true ? "target-protected" : "")">
+<body class="top-navigation @(target?.Protected == true ? "target-protected" : "") @(embed ? "embedded" : "")">
     <div id="wrapper">
         <div id="page-wrapper" class="gray-bg">
-            <div class="row border-bottom white-bg">
-                <nav class="navbar navbar-static-top app-navbar" role="navigation">
-                    <a class="navbar-brand app-brand" asp-controller="Dashboard" asp-action="Index">
-                        <i class="fa fa-tachometer"></i> CommMgr Dashboard
-                    </a>
-                    <span class="app-subtitle">Communications Manager</span>
-                    @if (target != null)
-                    {
-                        <span class="nav-target">@target.Label</span>
-                    }
-                </nav>
-            </div>
+            @if (!embed)
+            {
+                <div class="row border-bottom white-bg">
+                    <nav class="navbar navbar-static-top app-navbar" role="navigation">
+                        <a class="navbar-brand app-brand" asp-controller="Dashboard" asp-action="Index">
+                            <i class="fa fa-tachometer"></i> CommMgr Dashboard
+                        </a>
+                        <span class="app-subtitle">Communications Manager</span>
+                        <span class="app-views">
+                            <a asp-controller="Dashboard" asp-action="Index"><i class="fa fa-square-o"></i> Single</a>
+                            <a asp-controller="Dashboard" asp-action="Panes"><i class="fa fa-th-large"></i> Panes</a>
+                        </span>
+                        @if (target != null)
+                        {
+                            <span class="nav-target">@target.Label</span>
+                        }
+                    </nav>
+                </div>
+            }
 
             @RenderBody()
         </div>
@@ -62,7 +72,8 @@
             db: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(target?.Key ?? ""))',
             label: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(target?.Label ?? ""))',
             isProtected: @(target?.Protected == true ? "true" : "false"),
-            confirmOnProtected: @(DashboardOptions.Value.ConfirmOnProtected ? "true" : "false")
+            confirmOnProtected: @(DashboardOptions.Value.ConfirmOnProtected ? "true" : "false"),
+            embed: @(embed ? "true" : "false")
         };
         $.ajaxSetup({ headers: { 'X-CommMgr-Db': window.commMgr.db } });
     </script>
