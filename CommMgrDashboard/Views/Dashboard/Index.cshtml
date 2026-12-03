@@ -64,11 +64,12 @@
                         <div class="tabs-container">
                             <ul id="tabList" class="nav nav-tabs">
                                 @{ int counter = 0; }
-                                <li class="queue" onclick="dashboard.bindMiscEndPoints(this);"><a data-toggle="tab" href="#tab-11">MONITOR</a></li>
-                                <li class="active"><a data-toggle="tab" href="#tab-1" class="has-refresh">OVERVIEW</a></li>
+                                <li class="queue" data-tab-name="MONITOR" onclick="dashboard.bindMiscEndPoints(this);"><a data-toggle="tab" href="#tab-11">MONITOR</a></li>
+                                <li class="active" data-tab-name="OVERVIEW"><a data-toggle="tab" href="#tab-1" class="has-refresh">OVERVIEW</a></li>
                                 @foreach (var item in Model.CommLogs)
                                 {
                                     <li class="log @(!string.IsNullOrEmpty(item.CRONTooltipDescription) ? "dashboard-popover" : (!string.IsNullOrEmpty(item.CRONTooltipLabel) ? "dashboard-tooltip" : ""))" onclick="dashboard.fetchTabLogs(this);"
+                                        data-tab-name="@item.LogType?.Trim()"
                                         title="@item.CRONTooltipLabel"
                                         data-placement="bottom"
                                         data-html="true"

@@ -321,12 +321,21 @@ var dashboard = function () {
                 },
                 success: function (pageHtml) {
                     $($container).html(pageHtml);
+                    $($container).data('loaded', true);
 
                     applySortCaret($container);
                     requestCompleted = true;
                     removeRefreshIconAnimation();
                 },
                 error: function (xhr, ajaxOptions, error) {
+
+                    // Switching tabs cancels the previous tab's request. That is not an error.
+                    if (error === 'abort' || xhr.statusText === 'abort') {
+                        $($container).find('.cover-spin').remove();
+                        requestCompleted = true;
+                        removeRefreshIconAnimation();
+                        return;
+                    }
 
                     const errorMsg = formatErrorMessage(xhr, error);
                     const msg = errorMsg ? errorMsg : `Error occurred while fetching ${$($container).attr('log-type')} logs.`;
@@ -342,14 +351,17 @@ var dashboard = function () {
         /**
         * Get process logs, after retrieving the saved settings, for current tab/process.
         */
-        getProcessLogs = function ($container) {
+        getProcessLogs = function ($container, quiet = false) {
 
             const commLogId = $($container).attr('comm-log-id');
 
             // For Filter by: dropdown, we are not interested in overwriting settings
             // so that it can work properly. Therefore, we are using getSettingsFirst parameter.
 
-            $($container).append(spinLoader);
+            // quiet: the tab already shows its last logs, so refresh them without the grey overlay.
+            if (!quiet) {
+                $($container).append(spinLoader);
+            }
 
             if (!filterByUsedOnce) {
                 const promise = new Promise((resolve, reject) => {
@@ -496,8 +508,70 @@ var dashboard = function () {
             const tabId = $($this).find('a').attr('href');
             const $container = $(tabId).find('.ibox-content');
 
-            resetDefaults(getLogType($container));
-            getProcessLogs($container);
+            if ($container.data('loaded')) {
+                // Visited before: its last logs are still showing. Put back its own sort and
+                // page, then refresh quietly instead of blanking it with the loading overlay.
+                restoreTabState($container);
+                getProcessLogs($container, true);
+            } else {
+                resetDefaults(getLogType($container));
+                getProcessLogs($container);
+            }
+        },
+
+        /** Remembers a log tab's sort order when you leave it. */
+        saveTabState = function ($li) {
+            const $container = $($($li).find('a').attr('href')).find('.ibox-content');
+            if ($container.length && $container.data('loaded')) {
+                $container.data('state', { sortOrder: sortOrder, sortMethod: sortMethod });
+            }
+        },
+
+        /** Puts back a log tab's sort order, and keeps the page it was on. */
+        restoreTabState = function ($container) {
+            ajaxReq = 'ToCancelPrevReq';
+            filterByUsedOnce = false;
+
+            const state = $($container).data('state');
+            if (state) {
+                sortOrder = state.sortOrder;
+                sortMethod = state.sortMethod;
+            } else {
+                resetDefaults(getLogType($container));
+            }
+
+            // 0 = read the page number from the grid that is showing.
+            pageNumber = 0;
+        },
+
+        /** The address that opens the dashboard on a given tab, such as /?tab=OBM. */
+        tabUrl = function (tabName) {
+            return (!tabName || tabName === 'OVERVIEW')
+                ? window.location.pathname
+                : `${window.location.pathname}?tab=${encodeURIComponent(tabName)}`;
+        },
+
+        /** Opens the tab named in the address (?tab=OBM, or #tab-23 from "Open link in new tab"). */
+        selectInitialTab = function () {
+            const params = new URLSearchParams(window.location.search);
+            const wanted = (params.get('tab') || '').trim().toUpperCase();
+            const hash = window.location.hash;
+
+            let $a = $();
+            if (wanted) {
+                $('#tabList li[data-tab-name]').each(function () {
+                    if (($(this).attr('data-tab-name') || '').trim().toUpperCase() === wanted) {
+                        $a = $(this).find('a');
+                        return false;
+                    }
+                });
+            } else if (hash && hash.startsWith('#tab-')) {
+                $a = $(`#tabList li a[href='${hash}']`);
+            }
+
+            if ($a.length && !$a.parent().hasClass('active')) {
+                $a.trigger('click');
+            }
         },
 
         changeExecuteStatus = function (executing, btnExecute) {
@@ -652,7 +726,8 @@ var dashboard = function () {
                 const container = $(`${activeTab} .ibox-content`);
 
                 if ($(`${activeTab} .searchText`).val().length <= 0 || type === 1) {
-                    getProcessLogs(container);
+                    // Refresh in place; the spinning refresh icon shows it is working.
+                    getProcessLogs(container, container.data('loaded') === true);
                 }
             }
 
@@ -823,11 +898,37 @@ var dashboard = function () {
             $('#tabList li a').click(function (e) {
                 e.preventDefault();
                 const $this = $(this);
+                const tabName = $this.parent().attr('data-tab-name');
+
+                // Ctrl+click opens this tab in a new browser tab instead.
+                if (e.ctrlKey || e.metaKey) {
+                    e.stopImmediatePropagation();
+                    window.open(tabUrl(tabName), '_blank');
+                    return false;
+                }
+
+                const $previous = $this.closest('ul').find('li.active');
+                if ($previous.length && $previous[0] !== $this.parent()[0]) {
+                    saveTabState($previous);
+                }
+
                 $this.closest('ul').find('.active').removeClass('active');
                 $this.parent().addClass('active');
 
+                // Keep the address in step, so Refresh or a bookmark comes back to this tab.
+                window.history.replaceState(null, '', tabUrl(tabName));
+
                 showOrHideSettingAndRefreshIcons($this);
                 ajaxReq = 'ToCancelPrevReq';
+            });
+
+            // Middle-click opens this tab in a new browser tab.
+            $('#tabList li a').on('auxclick', function (e) {
+                if (e.button !== 1) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                window.open(tabUrl($(this).parent().attr('data-tab-name')), '_blank');
+                return false;
             });
             $('.dashboard-popover').popover({
                 html: true,
@@ -851,6 +952,9 @@ var dashboard = function () {
 
                 filterProcessWithFilterDuration($(this));
             });
+
+            // Open the tab named in the address, if any.
+            selectInitialTab();
         };
 
     return {

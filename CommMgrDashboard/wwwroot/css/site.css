@@ -92,3 +92,39 @@
     from { opacity: 0; }
     to { opacity: 1; }
 }
+
+/* --- Dashboard tabs: a small gap between tabs and firmer borders --- */
+
+#tabList.nav-tabs {
+    border-bottom: 2px solid #b8c0c8;
+}
+
+    #tabList.nav-tabs > li {
+        margin-right: 4px;
+        margin-bottom: -2px;
+    }
+
+        #tabList.nav-tabs > li > a {
+            display: block;
+            border: 2px solid #c9d0d6;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            background-color: #f3f4f6;
+            color: #5f6b77;
+            padding: 8px 16px;
+            margin-right: 0;
+        }
+
+            #tabList.nav-tabs > li > a:hover {
+                background-color: #e8ebef;
+                color: #2f4050;
+            }
+
+        #tabList.nav-tabs > li.active > a,
+        #tabList.nav-tabs > li.active > a:hover,
+        #tabList.nav-tabs > li.active > a:focus {
+            border: 2px solid #b8c0c8;
+            border-bottom: 2px solid #fff;
+            background-color: #fff;
+            color: #1b6ec2;
+        }
