@@ -1,0 +1,194 @@
+@model DashboardVm
+
+@{
+    ViewBag.Title = "CommMgr Dashboard";
+}
+
+@section Styles{
+    <link href="~/lib/summernote/summernote-bs4.min.css" rel="stylesheet" />
+    <link href="~/css/dashboard.css" rel="stylesheet" asp-append-version="true" />
+}
+
+<div class="row wrapper border-bottom white-bg page-heading dashboard-header">
+    <div class="col-sm-6">
+        <h2>CommMgr Dashboard</h2>
+        <div class="dashboard-date"><i class="fa fa-clock-o"></i>@Model.CurrentDate</div>
+    </div>
+    <div class="col-sm-6">
+        @* The database each app uses, with an icon for what the app does: ADS dispatches workers
+           to employers; CommMgr sends the texts, messages and emails. *@
+        <div class="app-dbs">
+            <div class="app-db" title="ADS database: @Model.AdsDatabaseName">
+                <div class="app-db-icon is-site" aria-hidden="true">
+                    <span class="app-db-icon-row"><i class="fa fa-user"></i><i class="fa fa-long-arrow-right app-db-icon-accent"></i><i class="fa fa-building"></i></span>
+                </div>
+                <div>
+                    <div class="app-db-name">ADS</div>
+                    <div class="app-db-value"><i class="fa fa-database"></i>@Model.AdsDatabaseName</div>
+                </div>
+            </div>
+            <div class="app-db" title="CommMgr database: @Model.CommMgrDatabaseName">
+                <div class="app-db-icon is-neutral" aria-hidden="true">
+                    <i class="fa fa-comment app-db-icon-main"></i><i class="fa fa-envelope app-db-icon-badge"></i>
+                </div>
+                <div>
+                    <div class="app-db-name">CommMgr</div>
+                    <div class="app-db-value"><i class="fa fa-database"></i>@Model.CommMgrDatabaseName</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="wrapper wrapper-content animated fadeIn" style="padding-top: 10px;">
+    <div class="row">
+        <div class="col-lg-12">
+
+            <div class="ibox-title top-setting">
+                <h5>Dashboard</h5>
+
+                <div>
+                    <button class="btn btn-danger" type="button" onclick="openMultiplePages()">Open Multiple</button>
+                    <a class="setting-icon" href="JavaScript:void(0);">
+                        <img class="loaded-settings" src="~/images/setting-icon.svg" alt="setting icon" />
+                    </a>
+                    <a class="loading-settings">
+                        <span class="refresh-icon rotate d-none"><span class="fa fa-refresh"></span></span>
+                    </a>
+                </div>
+            </div>
+            <div class="ibox-content">
+
+                <div class="row input-full-width">
+                    <div class="col-12">
+                        <div class="tabs-container">
+                            <ul id="tabList" class="nav nav-tabs">
+                                @{ int counter = 0; }
+                                <li class="queue" onclick="dashboard.bindMiscEndPoints(this);"><a data-toggle="tab" href="#tab-11">MONITOR</a></li>
+                                <li class="active"><a data-toggle="tab" href="#tab-1" class="has-refresh">OVERVIEW</a></li>
+                                @foreach (var item in Model.CommLogs)
+                                {
+                                    <li class="log @(!string.IsNullOrEmpty(item.CRONTooltipDescription) ? "dashboard-popover" : (!string.IsNullOrEmpty(item.CRONTooltipLabel) ? "dashboard-tooltip" : ""))" onclick="dashboard.fetchTabLogs(this);"
+                                        title="@item.CRONTooltipLabel"
+                                        data-placement="bottom"
+                                        data-html="true"
+                                        data-trigger="hover"
+                                        data-description="#popover-@item.LogType"
+                                        ><a data-toggle="tab" href="#tab-@(counter + 20)" class="has-settings has-refresh">@item.LogType</a>
+                                    <div style="display:none;" id="popover-@item.LogType">
+                                        @Html.Raw(item.CRONTooltipDescription)
+                                    </div>
+                                </li>
+                                    counter++;
+                                }
+                            </ul>
+                            <div class="refresh-icon" onclick="dashboard.manualRefreshTab();" data-toggle="tooltip" data-placement="bottom" title="Refresh current tab records"><span class="fa fa-refresh"></span></div>
+                            @* MAIN PROCESS *@
+                        <div class="tab-content">
+                            @{ counter = 0;}
+                            <div id="tab-1" class="tab-pane active">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="ibox float-e-margins">
+                                            <div class="ibox-content">
+                                                @*<div class="refresh-icon" style="right: 12px;"><span class="fa fa-refresh"></span></div>*@
+                                                <table class="table table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>
+                                                                Type
+                                                            </th>
+                                                            <th>
+                                                                Off/On
+                                                            </th>
+                                                            <th>
+                                                                Schedule
+                                                            </th>
+                                                            <th>
+                                                                Last Executed
+                                                                <br />
+                                                                Elapsed
+                                                            </th>
+                                                            <th>
+                                                                Range
+                                                                <br />
+                                                                Avg
+                                                            </th>
+                                                            <th>
+                                                                Scheduler Status
+                                                                <br />
+                                                                Next Run
+                                                            </th>
+                                                            <th>
+                                                                Executor Status
+                                                            </th>
+                                                            <th>
+                                                                Parameters
+                                                            </th>
+                                                            <th>
+                                                                Manual
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="mainProcesses">
+                                                        <tr>
+                                                            <td colspan="7">
+                                                                <div id="loader"></div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @foreach (var item in Model.CommLogs)
+                            {
+                                <div id="tab-@(counter + 20)" class="tab-pane">
+                                    <partial name="_TabContainer" model="item" />
+                                </div>
+                                counter++;
+                            }
+
+                            <div id="tab-11" class="tab-pane">
+                                <partial name="_TabMiscContainer" />
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* EXECUTE PROCESS MODAL *@
+<div class="modal fade" id="executeProcessModal" tabindex="-1" role="dialog" aria-labelledby="executeProcessModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="executeProcessModalTitle">Process Response</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="executeProcessModalBody">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="settingContainer">
+    <partial name="_SettingPopup" />
+</div>
+
+@section scripts{
+    <script src="~/lib/summernote/summernote-bs4.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    <script>
+        $(function () {
+            dashboard.init();
+        });
+    </script>
+}

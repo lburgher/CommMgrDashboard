@@ -1,0 +1,78 @@
+@model QueIvrLogVm
+
+@{
+    var processLogs = Model.ProcessLogs;
+    
+    var paginationVm = new PaginationVm
+    {
+        PageCount = processLogs.PageCount,
+        PageSize = processLogs.PageSize,
+        PageNumber = processLogs.PageNumber,
+        TotalItemCount = processLogs.TotalItemCount
+    };
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th class="@(Model.SortOrder == "dateAdd" ? "active" : "")" data-sortorder="dateAdd"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "dateAdd" ? Model.SortMethod : "")">
+                Date Add
+            </th>
+            <th class="@(Model.SortOrder == "msgType" ? "active" : "")" data-sortorder="msgType"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "msgType" ? Model.SortMethod : "")">
+                Msg Type
+            </th>
+            <th class="@(Model.SortOrder == "workerId" ? "active" : "")" data-sortorder="workerId"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "workerId" ? Model.SortMethod : "")">
+                Worker Id
+            </th>
+            <th class="@(Model.SortOrder == "phoneNumberCalled" ? "active" : "")" data-sortorder="phoneNumberCalled"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "phoneNumberCalled" ? Model.SortMethod : "")">
+                Phone Number Called
+            </th>
+            <th class="@(Model.SortOrder == "manual" ? "active" : "")" data-sortorder="manual"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "manual" ? Model.SortMethod : "")">
+                Manual
+            </th>
+            <th class="@(Model.SortOrder == "useTester" ? "active" : "")" data-sortorder="useTester"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "useTester" ? Model.SortMethod : "")">
+                Use Tester
+            </th>
+            <th class="@(Model.SortOrder == "testerType" ? "active" : "")" data-sortorder="testerType"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "testerType" ? Model.SortMethod : "")">
+                Tester Type
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in processLogs)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(x => item.DateAddTxt)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.MsgType)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.WorkerId)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.PhoneNumberCalled)
+                </td>
+                <td>
+                    @Html.DisplayTextFor(x => item.Manual)
+                </td>
+                <td>
+                    @Html.DisplayTextFor(x => item.UseTester)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.TesterType)
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<partial name="_Pagination" model="paginationVm" />

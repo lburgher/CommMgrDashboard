@@ -1,0 +1,70 @@
+@model ProcessLogVm
+@{
+    var processLogs = Model.ProcessLogs;
+
+    var paginationVm = new PaginationVm
+    {
+        PageCount = processLogs.PageCount,
+        PageSize = processLogs.PageSize,
+        PageNumber = processLogs.PageNumber,
+        TotalItemCount = processLogs.TotalItemCount
+    };
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th class="@(Model.SortOrder == "created" ? "active" : "")" data-sortorder="created"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "created" ? Model.SortMethod : "")">
+                Created
+            </th>
+            <th class="@(Model.SortOrder == "source" ? "active" : "")" data-sortorder="source"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "source" ? Model.SortMethod : "")">
+                Source
+            </th>
+            <th class="@(Model.SortOrder == "msg" ? "active" : "")" data-sortorder="msg"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "msg" ? Model.SortMethod : "")">
+                MSG
+            </th>
+            <th class="@(Model.SortOrder == "returnCode" ? "active" : "")" data-sortorder="returnCode"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "returnCode" ? Model.SortMethod : "")">
+                Return Code
+            </th>
+            <th class="@(Model.SortOrder == "returnDesc" ? "active" : "")" data-sortorder="returnDesc"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "returnDesc" ? Model.SortMethod : "")">
+                Return Desc
+            </th>
+            <th class="@(Model.SortOrder == "updated" ? "active" : "")" data-sortorder="updated"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "updated" ? Model.SortMethod : "")">
+                Updated
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in processLogs)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(x => item.Created)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.Source)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.Msg)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.ReturnCode)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.ReturnDesc)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.Updated)
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<partial name="_Pagination" model="paginationVm" />

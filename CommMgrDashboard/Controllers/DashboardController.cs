@@ -1,0 +1,202 @@
+using System.Diagnostics;
+using CommMgrDashboard.Data;
+using CommMgrDashboard.Infrastructure;
+using CommMgrDashboard.Models;
+using CommMgrDashboard.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CommMgrDashboard.Controllers;
+
+/// <summary>
+/// Ported from ADS/Controllers/DashboardController.cs. Action names and URLs are the same,
+/// so dashboard.js works unchanged apart from two small fixes.
+/// </summary>
+public class DashboardController(
+    DashboardService dashboardService,
+    IDbConnectionFactory dbConnectionFactory,
+    ILogger<DashboardController> logger)
+    : Controller
+{
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    {
+        if (!dbConnectionFactory.IsConfigured)
+            return View("NotConfigured");
+
+        var vm = await dashboardService.GetDashboardModelAsync(cancellationToken);
+        return View(vm);
+    }
+
+    public async Task<IActionResult> GetMainProcesses(CancellationToken cancellationToken)
+    {
+        var mainProcesses = await dashboardService.GetMainProcessesAsync(cancellationToken);
+        return PartialView("_MainProcesses", mainProcesses);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> GetProcessLogs(ProcessLogFilterDto model, CancellationToken cancellationToken)
+    {
+        // The log view is chosen from the tab's own CommLog row, not from its CommLogID.
+        var commLog = await dashboardService.GetCommLogAsync(model.CommLogId, cancellationToken);
+
+        switch (commLog.LogType?.Trim().ToUpperInvariant())
+        {
+            case LogTypes.Qmsg:
+                return PartialView("_QueMsgLogs", await dashboardService.GetQueMessageLogsAsync(model, cancellationToken));
+
+            case LogTypes.Qivr:
+                return PartialView("_QueIvrLogs", await dashboardService.GetQueIvrLogsAsync(model, cancellationToken));
+
+            case LogTypes.Trak:
+                return PartialView("_TrakLogs", await dashboardService.GetTrakLogsAsync(model, cancellationToken));
+
+            default:
+                return PartialView("_Logs", await dashboardService.GetProcessLogsAsync(model, cancellationToken));
+        }
+    }
+
+    public async Task<IActionResult> UpdateProcessStatus(int commLogId, bool status, CancellationToken cancellationToken)
+    {
+        Result<bool> result;
+
+        try
+        {
+            result = Result<bool>.Ok(await dashboardService.UpdateProcessStatusAsync(commLogId, status, cancellationToken));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error while updating status for CommLogID {CommLogId}", commLogId);
+            result = Result<bool>.Fail(ex.Message);
+        }
+
+        return Json(result);
+    }
+
+    public async Task<IActionResult> ExecuteProcess(
+        int commLogId,
+        int debug,
+        string qParams = null,
+        CancellationToken cancellationToken = default)
+    {
+        Result<string> result;
+
+        try
+        {
+            result = Result<string>.Ok(await dashboardService.ExecuteProcessAsync(commLogId, debug, qParams, cancellationToken));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error while executing process for CommLogID {CommLogId}", commLogId);
+            result = Result<string>.Fail(ex.Message);
+        }
+
+        return Json(result);
+    }
+
+    public async Task<IActionResult> GetMiscellaneousEndPoint(CancellationToken cancellationToken)
+    {
+        var miscEndpoint = await dashboardService.GetMiscEndpointAsync(cancellationToken);
+        return PartialView("_MiscEndPoint", miscEndpoint);
+    }
+
+    public async Task<IActionResult> ExecuteEndpoint(string path, int debug, CancellationToken cancellationToken)
+    {
+        Result<string> result;
+
+        try
+        {
+            result = Result<string>.Ok(await dashboardService.ExecuteEndpointAsync(path, debug, cancellationToken));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error while executing end point {Path}", path);
+            result = Result<string>.Fail(ex.Message);
+        }
+
+        return Json(result);
+    }
+
+    public async Task<IActionResult> GetLogSetting(int commLogId, CancellationToken cancellationToken)
+    {
+        Result<LogSetting> result;
+
+        try
+        {
+            result = Result<LogSetting>.Ok(await dashboardService.GetLogSettingAsync(commLogId, cancellationToken));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error while retrieving log setting for CommLogID {CommLogId}", commLogId);
+            result = Result<LogSetting>.Fail(ex.Message);
+        }
+
+        return Json(result);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> UpdateLogSetting([FromBody] LogSetting model, CancellationToken cancellationToken)
+    {
+        if (model == null)
+            return Json(Result<bool>.Fail("The settings could not be read. Check that every number field has a number in it."));
+
+        Result<bool> result;
+
+        try
+        {
+            result = Result<bool>.Ok(await dashboardService.UpdateLogSettingAsync(model, cancellationToken));
+            result.SuccessMessage = $"{model.ProcessName} setting updated successfully!";
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error while updating log setting for {Process}", model.ProcessName);
+            result = Result<bool>.Fail(ex.Message);
+        }
+
+        return Json(result);
+    }
+
+    /// <summary>
+    /// Shows every row of one view in a plain table. Reached as /Dashboard/Dynamic?key=VUE_X
+    /// (the MONITOR links and Open Multiple) or /Dynamic/VUE_X/Title/AutoLoad.
+    /// </summary>
+    [Route("Dashboard/Dynamic")]
+    [Route("Dynamic/{key}/{title?}/{autoLoad?}")]
+    public async Task<IActionResult> Dynamic(
+        string key = "",
+        string title = "",
+        string autoLoad = "0",
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+            return Content("Missing Key");
+
+        if (string.IsNullOrWhiteSpace(title))
+            title = key.Replace("VUE_", "");
+
+        try
+        {
+            var data = await dashboardService.GetDynamicRowsAsync(key, cancellationToken);
+
+            if (data == null)
+                return Content($"Invalid Key '{key}': no dbo view or table has that name.");
+
+            ViewBag.Title = title;
+            ViewBag.Key = key;
+            ViewBag.Qry = data.Value.Query;
+            ViewBag.AutoLoad = autoLoad ?? "0";
+
+            return View(data.Value.Rows);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error while reading Dynamic key {Key}", key);
+            return Content($"Error reading '{key}': {ex.Message}");
+        }
+    }
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        ViewBag.RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+        return View();
+    }
+}

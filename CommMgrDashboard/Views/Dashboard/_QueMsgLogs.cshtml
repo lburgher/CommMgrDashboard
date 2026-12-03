@@ -1,0 +1,78 @@
+@model QueMsgLogVm
+
+@{
+    var processLogs = Model.ProcessLogs;
+
+    var paginationVm = new PaginationVm
+    {
+        PageCount = processLogs.PageCount,
+        PageSize = processLogs.PageSize,
+        PageNumber = processLogs.PageNumber,
+        TotalItemCount = processLogs.TotalItemCount
+    };
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th class="@(Model.SortOrder == "emailDate" ? "active" : "")" data-sortorder="emailDate"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "emailDate" ? Model.SortMethod : "")">
+                Email Date
+            </th>
+            <th class="@(Model.SortOrder == "msgType" ? "active" : "")" data-sortorder="msgType"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "msgType" ? Model.SortMethod : "")">
+                Msg Type
+            </th>
+            <th class="@(Model.SortOrder == "emailType" ? "active" : "")" data-sortorder="emailType"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "emailType" ? Model.SortMethod : "")">
+                Email Type
+            </th>
+            <th class="@(Model.SortOrder == "workerId" ? "active" : "")" data-sortorder="workerId"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "workerId" ? Model.SortMethod : "")">
+                Worker Id
+            </th>
+            <th class="@(Model.SortOrder == "emailTo" ? "active" : "")" data-sortorder="emailTo"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "emailTo" ? Model.SortMethod : "")">
+                Email To
+            </th>
+            <th class="@(Model.SortOrder == "useTester" ? "active" : "")" data-sortorder="useTester"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "useTester" ? Model.SortMethod : "")">
+                Use Tester
+            </th>
+            <th class="@(Model.SortOrder == "testerType" ? "active" : "")" data-sortorder="testerType"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "testerType" ? Model.SortMethod : "")">
+                Tester Type
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in processLogs)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(x => item.EmailDateTxt)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.MsgType)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.EmailType)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.WorkerId)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.EmailTo)
+                </td>
+                <td>
+                    @Html.DisplayTextFor(x => item.UseTester)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.TesterType)
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<partial name="_Pagination" model="paginationVm" />

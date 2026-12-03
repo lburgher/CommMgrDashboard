@@ -1,0 +1,96 @@
+<div class="setting-popup" id="settingPopup">
+    <h2><span id="processName">Dashboard</span> Setting</h2>
+    <div class="setting-popup-inner">
+        <div>
+            <input type="hidden" id="hdnCommLogId" value="" />
+            <input type="hidden" id="hdnProcessName" value="" />
+
+            <div class="form-group">
+                <label>Expression</label>
+                <input id="cronExp" type="text" value="" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <input id="cronDesc" type="text" value="" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>API on Http</label>
+                <input id="apiOnHttp" type="text" value="" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label>API Parameters</label>
+                <input id="apiParameterTemplate" type="text" value="" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label>Label</label>
+                <input id="cronLabel" type="text" value="" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Tooltip</label>
+                <textarea id="cronTooltip" value="" class="form-control summer-note" ></textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-6">
+                    <div class="form-group">
+                        <label>Page Size</label>
+                        <select id="pageSize" class="form-control">
+                            <option> 10 </option>
+                            <option> 50 </option>
+                            <option> 100 </option>
+                            <option> 200 </option>
+                            <option> 400 </option>
+                            <option> 800 </option>
+                            <option> 1000 </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="form-group">
+                        <label>Sort Key</label>
+                        <input id="dbSortKey" type="text" value="" class="form-control" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label>Auto Refresh</label>
+                <div class="form-group">
+                    <input type="checkbox" id="enableAutoRefresh"> Enable auto refresh
+                </div>
+                <div class="form-group">
+                    <label>Auto refresh in seconds</label>
+                    <input type="number" id="autoRefreshDuration" min="1" class="form-control">
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label>Filter</label>
+                <div class="form-group">
+                    <input type="checkbox" id="saveLastUsedFilter"> Save last used filter
+                </div>
+                <div class="form-group">
+                    <label>Filter </label>
+                    <select id="logsFilter" class="form-control">
+                        <option value="1">Today</option>
+                        <option value="2">Last 60 Minutes</option>
+                        <option value="3">Last 24 hours</option>
+                        <option value="4">Last 5 days</option>
+                        <option value="5">All</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="text-right">
+                <button onclick="dashboard.saveSettings(this)" class="btn btn-primary">
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    <span>Save</span>
+                </button>
+                <button class="btn btn-default" onclick="dashboard.closeSettingPopUp()">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>

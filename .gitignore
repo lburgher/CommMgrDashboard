@@ -1,0 +1,11 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Local settings: holds the database connection string. Never commit it.
+appsettings.Local.json

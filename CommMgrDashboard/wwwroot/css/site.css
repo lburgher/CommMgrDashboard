@@ -1,0 +1,94 @@
+/* ============================================================
+   CommMgr Dashboard - app-wide styles.
+   The loader, overlay and toast rules are copied from ADS's
+   Content/app/site.css; the rest replace the ADS page frame.
+   ============================================================ */
+
+/* --- Page frame (replaces the ADS side menu and top bar) --- */
+
+.app-navbar {
+    display: flex;
+    align-items: baseline;
+    padding: 10px 20px;
+    margin-bottom: 0;
+}
+
+.app-brand {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2f4050 !important;
+}
+
+    .app-brand .fa {
+        margin-right: 6px;
+        color: #1b6ec2;
+    }
+
+.app-subtitle {
+    color: #888;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.dynamic-info {
+    margin-bottom: 8px;
+    font-size: 12px;
+}
+
+/* --- Toasts in the middle of the page (ADS site.css) --- */
+
+.toast-middle-center {
+    left: 50%;
+    top: 50%;
+}
+
+/* --- Loaders (ADS site.css) --- */
+
+.loader {
+    min-height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+    .loader i {
+        font-size: 24px;
+        color: #1b6ec2 !important;
+    }
+
+.cover-spin {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    right: 0;
+    top: 45px;
+    background-color: rgba(222,226,230,0.85);
+    z-index: 9999;
+    height: calc(100% - 79px);
+    min-height: 120px;
+    animation: loading-overlay-fade-in 0.4s ease-out;
+}
+
+    .cover-spin .loader {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+        .cover-spin .loader::after {
+            content: "Loading\2026";
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #454a4d;
+        }
+
+@keyframes loading-overlay-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

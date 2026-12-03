@@ -1,0 +1,52 @@
+@inject Microsoft.Extensions.Options.IOptions<CommMgrDashboard.Infrastructure.DashboardOptions> DashboardOptions
+@model List<MainProcessDto>
+
+@foreach (var process in Model)
+{
+    <tr class="table-row" data-typeid="@process.Id" data-type="@process.Type">
+        <td>
+            @process.Type
+        </td>
+        <td>
+            <div class="field">
+                <input id="check-@process.Id" type="checkbox" name="check-@process.Id" class="switch is-rtl" @(process.Disable ? "" : "checked")
+                       onclick="dashboard.updateProcessStatus(this);" />
+                <label for="check-@process.Id"></label>
+            </div>
+        </td>
+        <td>
+            @process.ScheduleLine1 <br />
+            @process.ScheduleLine2
+        </td>
+        <td>
+            @process.LastExecution
+            <br />
+            @process.Duration.Humanize()
+        </td>
+        <td>
+            <br />
+            @(process.DurationMin.Humanize())
+            -
+            @(process.DurationMax.Humanize())
+            <br />
+            @(process.DurationAvg.Humanize())
+        </td>
+        <td>
+            <span class="@(process.WatchdogSchedulerCss)">@process.WatchdogSchedulerMsg</span>
+            <div class="mt-1">@(process.NextExecution?.ToString("hh:mm tt"))</div>
+        </td>
+        <td>
+            <span class="@(process.WatchdogExecutorCss)">@process.WatchdogExecutorMsg</span>
+        </td>
+        <td>
+            <input type="text" class="run-params form-control" value="@process.ApiParameters" />
+        </td>
+        <td>
+            <button class="btn btn-primary btn-xs" onclick="dashboard.executeProcess(this, 0);"><span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span> <span>Run</span></button>
+            @if (DashboardOptions.Value.ShowDebugButtons)
+            {
+                <button class="btn btn-warning btn-xs" onclick="dashboard.executeProcess(this, 1);"><span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span> <span>Debug</span></button>
+            }
+        </td>
+    </tr>
+}

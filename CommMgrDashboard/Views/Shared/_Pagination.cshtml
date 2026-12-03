@@ -1,0 +1,72 @@
+@model PaginationVm
+
+<div id='Paging' style="text-align: center">
+    Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @(Model.PageCount) (Total Record: @Model.TotalItemCount)
+
+    @if (Model.TotalItemCount > Model.PageSize)
+    {
+        var totalPages = (Model.TotalItemCount / Model.PageSize) + (Model.TotalItemCount % Model.PageSize > 0 ? 1 : 0);
+        <div class="pagination-container">
+            <ul class="pagination" data-last="@totalPages">
+                @if (totalPages > 10)
+                {
+                    <li class="page">
+                        <a href="javascript:void(0);">First</a>
+                    </li>
+                }
+
+                @if (Model.PageNumber != 1)
+                {
+                    <li class="PagedList-skipToPrevious">
+                        <a href="javascript:void(0);" rel="prev">&laquo;</a>
+                    </li>
+                }
+
+                @if (totalPages > 10)
+                {
+                    if (totalPages - Model.PageNumber >= 10)
+                    {
+                        for (int i = Model.PageNumber; i < (10 + Model.PageNumber); i++)
+                        {
+                            <li class="@(Model.PageNumber == i ? "active" :"") page">
+                                <a href="javascript:void(0);">@i</a>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        for (int i = totalPages - 9; i <= totalPages; i++)
+                        {
+                            <li class="@(Model.PageNumber == i ? "active" :"") page">
+                                <a href="javascript:void(0);">@i</a>
+                            </li>
+                        }
+                    }
+                }
+                else
+                {
+                    for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="@(Model.PageNumber == i ? "active" :"") page">
+                            <a href="javascript:void(0);">@i</a>
+                        </li>
+                    }
+                }
+
+                @if (Model.PageNumber != totalPages)
+                {
+                    <li class="PagedList-skipToNext">
+                        <a href="javascript:void(0);" rel="next">&raquo;</a>
+                    </li>
+                }
+
+                @if (totalPages > 10)
+                {
+                    <li class="page">
+                        <a href="javascript:void(0);">Last</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+</div>

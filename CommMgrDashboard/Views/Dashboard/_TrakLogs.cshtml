@@ -1,0 +1,92 @@
+@model TrakLogVm
+
+@{
+    var processLogs = Model.ProcessLogs;
+
+    var paginationVm = new PaginationVm
+    {
+        PageCount = processLogs.PageCount,
+        PageSize = processLogs.PageSize,
+        PageNumber = processLogs.PageNumber,
+        TotalItemCount = processLogs.TotalItemCount
+    };
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th class="@(Model.SortOrder == "dateAdd" ? "active" : "")" data-sortorder="dateAdd"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "dateAdd" ? Model.SortMethod : "")">
+                Date Add
+            </th>
+            <th class="@(Model.SortOrder == "msgType" ? "active" : "")" data-sortorder="msgType"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "msgType" ? Model.SortMethod : "")">
+                Msg Type
+            </th>
+            <th class="@(Model.SortOrder == "status" ? "active" : "")" data-sortorder="status"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "status" ? Model.SortMethod : "")">
+                Status
+            </th>
+            <th class="@(Model.SortOrder == "failureReason" ? "active" : "")" data-sortorder="failureReason"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "failureReason" ? Model.SortMethod : "")">
+                Failure Reason
+            </th>
+            <th class="@(Model.SortOrder == "provider" ? "active" : "")" data-sortorder="provider"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "provider" ? Model.SortMethod : "")">
+                Provider
+            </th>
+            <th class="@(Model.SortOrder == "trackingNo" ? "active" : "")" data-sortorder="trackingNo"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "trackingNo" ? Model.SortMethod : "")">
+                Tracking No
+            </th>
+            <th class="@(Model.SortOrder == "useTester" ? "active" : "")" data-sortorder="useTester"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "useTester" ? Model.SortMethod : "")">
+                Use Tester
+            </th>
+            <th class="@(Model.SortOrder == "testerType" ? "active" : "")" data-sortorder="testerType"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "testerType" ? Model.SortMethod : "")">
+                Tester Type
+            </th>
+            <th class="@(Model.SortOrder == "emailTo" ? "active" : "")" data-sortorder="emailTo"
+                onclick="dashboard.sortProcessLogs(this);" data-sortmethod="@(Model.SortOrder == "emailTo" ? Model.SortMethod : "")">
+                Email To
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in processLogs)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(x => item.DateAddTxt)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.MsgType)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.Status)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.FailureReason)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.Provider)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.TrackingNo)
+                </td>
+                <td>
+                    @Html.DisplayTextFor(x => item.UseTester)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.TesterType)
+                </td>
+                <td>
+                    @Html.DisplayFor(x => item.EmailTo)
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<partial name="_Pagination" model="paginationVm" />

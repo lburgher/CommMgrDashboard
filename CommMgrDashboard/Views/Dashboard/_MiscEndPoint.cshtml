@@ -1,0 +1,58 @@
+@inject Microsoft.Extensions.Options.IOptions<CommMgrDashboard.Infrastructure.DashboardOptions> DashboardOptions
+@model MiscEndpoint
+
+@{
+    var bulletCode = 0x25FD;
+    var bulletDisplay = (char)bulletCode;
+    var debugCode = 0x25EC;
+    var debugDisplay = (char)debugCode;
+}
+<div class="d-flex flex-column align-items-stretch pt-3">
+    <div class="card-block flex-grow-1">
+        @foreach (var grp in Model.Groups)
+        {
+            <div class="card-box">
+                <div class="card set-sec">
+                    <div class="card-header">
+                        @grp.GroupName
+                    </div>
+                    <div class="card-body">
+                        <table>
+                            @foreach (var subGrp in grp.SubGroups)
+                            {
+                                <tr>
+                                    <td>
+                                        <span><strong>@subGrp.SubGroupName</strong></span>
+                                    </td>
+                                </tr>
+
+                                foreach (var ep in subGrp.EndPoints)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (DashboardOptions.Value.ShowDebugButtons)
+                                            {
+                                                <a class="link-warning" onclick="dashboard.executeEndpoint(this, '@ep.Name', '@ep.ApiPath', 1);">
+                                                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                                    <span>@debugDisplay</span>
+                                                </a>
+                                            }
+                                            @if (ep.Dynamic != "!!!")
+                                            {
+                                                @Html.ActionLink($"{debugDisplay}", "Dynamic", "Dashboard", new { key = $"{ep.Dynamic}" }, new {target="_blank"})
+                                            }
+                                            <a class="link-primary" onclick="dashboard.executeEndpoint(this, '@ep.Name', '@ep.ApiPath', 0);">
+                                                <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                                <span>@bulletDisplay @ep.Name</span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

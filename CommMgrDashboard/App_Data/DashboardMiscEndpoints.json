@@ -1,0 +1,540 @@
+{
+  "Groups": [
+    {
+      "GroupName": "PHONE CALLS",
+      "SubGroups": [
+
+        {
+          "SubGroupName": "Pre-Outbound",
+          "EndPoints": [
+            {
+              "Name": "Pending RequestDtls",
+              "ApiPath": "FetchLog?log=PEND&limit=t100",
+              "Dynamic": "VUE_RequestDtl_PendingMinimal",
+              "Title": "Pending Rqst",
+              "AutoLoad": "CGN"
+            },
+            {
+              "Name": "RequestDtls Stopped Dialing",
+              "ApiPath": "FetchLog?log=STOP&limit=t100",
+              "Dynamic": "vw_RequestListDtl_Stopped",
+              "Title": "Stopped Rqst",
+              "AutoLoad": "CGN"
+            },
+            {
+              "Name": "Candidates Awaiting OutCall",
+              "ApiPath": "FetchLog?log=CAOC&limit=t100",
+              "Dynamic": "VUE_CandidatesAwaitingOutCall",
+              "Title": "Await OutCall",
+              "AutoLoad": "OBM"
+            },
+            {
+              "Name": "OutCalls Awaiting Redial",
+              "ApiPath": "FetchLog?log=OCAR&limit=t100",
+              "Dynamic": "VUE_OutCallsAwaitingRedial",
+              "Title": "Await Redial",
+              "AutoLoad": "OBM"
+            }
+          ]
+        },
+        {
+          "SubGroupName": "OUTBOUND",
+          "EndPoints": [
+            {
+              "Name": "Calls On Hold",
+              "ApiPath": "FetchLog?log=HLDO&limit=t100",
+              "Dynamic": "VUE_CommCallsOnHold",
+              "Title": "COH Out",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "OutCall table",
+              "ApiPath": "FetchLog?log=OUTC&limit=t100",
+              "Dynamic": "VUE_CommOutCall",
+              "Title": "OutCall TBL",
+              "AutoLoad": "OBM"
+            },
+            {
+              "Name": "Waiting to dial out",
+              "ApiPath": "FetchLog?log=QIVR&limit=t100",
+              "Dynamic": "VUE_CommQIVR",
+              "Title": "Await Twilio",
+              "AutoLoad": "OBM"
+            },
+            {
+              "Name": "Dialing / In Progress",
+              "ApiPath": "FetchLog?log=DIAL&limit=t100",
+              "Dynamic": "VUE_CommDIAL",
+              "Title": "Active Call",
+              "AutoLoad": "OBM"
+            },
+            {
+              "Name": "ModNotification table",
+              "ApiPath": "FetchLog?log=MODN&limit=t100",
+              "Dynamic": "VUE_CommModNotification",
+              "Title": "Mod",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Twilio Log (Out)",
+              "ApiPath": "TwilioInfo?Dir=out&limit=t100",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            }
+          ]
+        },
+        {
+          "SubGroupName": "INBOUND",
+          "EndPoints": [
+            {
+              "Name": "Calls On Hold",
+              "ApiPath": "FetchLog?log=HLDI&limit=t100",
+              "Dynamic": "VUE_CommCallsOnHold_In",
+              "Title": "COH IN",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "InCall table",
+              "ApiPath": "FetchLog?log=INBC&limit=t100",
+              "Dynamic": "VUE_CommInCall",
+              "Title": "InCall TBL",
+              "AutoLoad": "INB"
+            },
+            {
+              "Name": "SignOut table",
+              "ApiPath": "FetchLog?log=SGNO&limit=t100",
+              "Dynamic": "VUE_CommSignOut",
+              "Title": "SignOut TBL",
+              "AutoLoad": "0"
+            },
+            {
+              "Name": "SignIn table",
+              "ApiPath": "FetchLog?log=SGNI&limit=t100",
+              "Dynamic": "VUE_CommSignIn",
+              "Title": "SignIn TBL",
+              "AutoLoad": "0"
+            },
+            {
+              "Name": "Twilio Log (In)",
+              "ApiPath": "TwilioInfo?Dir=in&limit=t100",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "0"
+            }
+          ]
+        },
+        {
+          "SubGroupName": "BOTH",
+          "EndPoints": [
+            {
+              "Name": "Calls On Hold",
+              "ApiPath": "FetchLog?log=HOLD&limit=t100",
+              "Dynamic": "VUE_CommCallsOnHold",
+              "Title": "COH",
+              "AutoLoad": "INB"
+            },
+            {
+              "Name": "IVR Log",
+              "ApiPath": "FetchLog?log=IVR&source=Inbound&limit=t100",
+              "Dynamic": "LOG_IVR",
+              "Title": "LOG IVR",
+              "AutoLoad": "OBM"
+            },
+            {
+              "Name": "Twilio Log (Both)",
+              "ApiPath": "TwilioInfo?Dir=all&limit=t100",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "GroupName": "NON-VOICE OUTBOUND",
+      "SubGroups": [
+        {
+          "SubGroupName": "EMAILS",
+          "EndPoints": [
+            {
+              "Name": "Queue (EmailServer)",
+              "ApiPath": "FetchLog?log=EMLS&limit=t100",
+              "Dynamic": "VUE_CommEmailServer",
+              "Title": "Await SendGrid",
+              "AutoLoad": "EML"
+            },
+            {
+              "Name": "Failed (EmailFailLog)",
+              "ApiPath": "FetchLog?log=EMLF&limit=t100",
+              "Dynamic": "VUE_CommEmailFail",
+              "Title": "Failed Email",
+              "AutoLoad": "EML"
+            }
+          ]
+        },
+        {
+          "SubGroupName": "TEXT MESSAGES",
+          "EndPoints": [
+            {
+              "Name": "CommQueue_MSG",
+              "ApiPath": "FetchLog?log=QMSG&limit=t100",
+              "Dynamic": "VUE_CommQMSG",
+              "Title": "Await SendGrid",
+              "AutoLoad": "MSG"
+            },
+            {
+              "Name": "CommTrack",
+              "ApiPath": "FetchLog?log=TRAK&limit=t100",
+              "Dynamic": "VUE_CommTrack",
+              "Title": "TRAK",
+              "AutoLoad": "MSG"
+            },
+            {
+              "Name": "MSG Log",
+              "ApiPath": "FetchLog?log=MSG&filter=sms&limit=t100",
+              "Dynamic": "LOG_MSG",
+              "Title": "LOG MSG",
+              "AutoLoad": "MSG"
+            }
+          ]
+        },
+        {
+          "SubGroupName": "MOBILE APP",
+          "EndPoints": [
+            {
+              "Name": "RFU",
+              "ApiPath": "FetchLog?log=MSG&filter=mobile&limit=t100",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "GroupName": "LOGS",
+      "SubGroups": [
+        {
+          "SubGroupName": "CONTROL LOOPS",
+          "EndPoints": [
+            {
+              "Name": "ADM Log",
+              "ApiPath": "FetchLog?log=ADM&limit=t100",
+              "Dynamic": "LOG_ADM",
+              "Title": "LOG ADM",
+              "AutoLoad": "ADM"
+            },
+            {
+              "Name": "CGN Log",
+              "ApiPath": "FetchLog?log=CGN&limit=t100",
+              "Dynamic": "LOG_CGN",
+              "Title": "LOG CGN",
+              "AutoLoad": "CGN"
+            },
+            {
+              "Name": "OBM Log",
+              "ApiPath": "FetchLog?log=OBM&limit=t100",
+              "Dynamic": "LOG_OBM",
+              "Title": "LOG OBM",
+              "AutoLoad": "OBM"
+            },
+            {
+              "Name": "AFT Log",
+              "ApiPath": "FetchLog?log=AFT&limit=t100",
+              "Dynamic": "LOG_AFT",
+              "Title": "LOG AFT",
+              "AutoLoad": "ADM"
+            }
+          ]
+        },
+        {
+          "SubGroupName": "QUEUES",
+          "EndPoints": [
+            {
+              "Name": "IVR Log",
+              "ApiPath": "FetchLog?log=QIVR&limit=t100",
+              "Dynamic": "VUE_CommQIVR",
+              "Title": "Await Twilio",
+              "AutoLoad": "IVR"
+            },
+            {
+              "Name": "MSG Log",
+              "ApiPath": "FetchLog?log=QMSG&limit=t100",
+              "Dynamic": "VUE_CommQMSG",
+              "Title": "Await SendGrid",
+              "AutoLoad": "MSG"
+            }
+          ]
+        },
+        {
+          "SubGroupName": "OTHER",
+          "EndPoints": [
+            {
+              "Name": "CommLog",
+              "ApiPath": "FetchLog?log=CLOG&limit=t100",
+              "Dynamic": "VUE_CommLog",
+              "Title": "Loop Mgmt",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "CommMgr",
+              "ApiPath": "FetchLog?log=CMGR&limit=t100",
+              "Dynamic": "VUE_CommMgr",
+              "Title": "Restrictions",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "CommTrack",
+              "ApiPath": "FetchLog?log=TRAK&limit=t100",
+              "Dynamic": "VUE_CommTrack",
+              "Title": "TRAK",
+              "AutoLoad": "skip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "GroupName": "COMM INTERCEPT",
+      "SubGroups": [
+        {
+          "SubGroupName": "LIMITS",
+          "EndPoints": [
+            {
+              "Name": "Current",
+              "ApiPath": "GetLimit",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "TEST"
+            },
+            {
+              "Name": "Set Limit: PERMIT",
+              "ApiPath": "SetLimit?limit=99",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Set Limit: DENY",
+              "ApiPath": "SetLimit?limit=0",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Set Limit: DEV",
+              "ApiPath": "SetLimit?limit=1",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Set Limit: USER",
+              "ApiPath": "SetLimit?limit=2",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Set Limit: SIMULATE",
+              "ApiPath": "SetLimit?limit=9",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            }
+          ]
+        },
+        {
+          "SubGroupName": "TEST PERSONNEL",
+          "EndPoints": [
+            {
+              "Name": "Enabled Only",
+              "ApiPath": "GetTester?type=enabled",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "TEST"
+            },
+            {
+              "Name": "All",
+              "ApiPath": "GetTester?type=all",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Toggle Tester: MDS",
+              "ApiPath": "SetTester?name=MDS",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": " Toggle Tester: LDB",
+              "ApiPath": "SetTester?name=LDB",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "GroupName": "STATUS",
+      "SubGroups": [
+        {
+          "SubGroupName": "DATABASES",
+          "EndPoints": [
+            {
+              "Name": "Database Name",
+              "ApiPath": "Status",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Set to PRODUCTION",
+              "ApiPath": "SetStatus?db=prod",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Set to DEVELOPMENT",
+              "ApiPath": "SetStatus?db=dev",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            }
+          ]
+        },
+        {
+          "SubGroupName": "AZURE FUNCTIONS",
+          "EndPoints": [
+            {
+              "Name": "Time Check",
+              "ApiPath": "FetchLog?log=TIME",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            }
+          ]
+        },
+        {
+          "SubGroupName": "WEB SITES",
+          "EndPoints": [
+            {
+              "Name": "RFU",
+              "ApiPath": "",
+              "Dynamic": "",
+              "Title": "",
+              "AutoLoad": "skip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "GroupName": "MISCELLANEOUS",
+      "SubGroups": [
+        {
+          "SubGroupName": "SIMPLE HTTP TESTS",
+          "EndPoints": [
+            {
+              "Name": "Test Http Trigger",
+              "ApiPath": "TestHttpTrigger?name=Test",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Test Query SqlTable",
+              "ApiPath": "TestQuerySqlTable",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "SendGrid Email (from Dispatch)",
+              "ApiPath": "TestSendEmail?acct=disp",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "SendGrid Email (from General)",
+              "ApiPath": "TestSendEmail?acct=gen",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "SendGrid Email (from Larry)",
+              "ApiPath": "TestSendEmail?acct=larry",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Test Send IVR",
+              "ApiPath": "TestSendIVR",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Test Send SMS",
+              "ApiPath": "TestSendSMS",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Test Sql Trigger",
+              "ApiPath": "TestSqlTrigger",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Test Update Sql Table",
+              "ApiPath": "TestUpdateSqlTable",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "Test Log Write to all 6 log tables",
+              "ApiPath": "TestLogWrite",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            }
+          ]
+        },
+        {
+          "SubGroupName": "UNFINISHED",
+          "EndPoints": [
+            {
+              "Name": "IVR Log (In)",
+              "ApiPath": "FetchLog?log=IVR&source=Inbound&limit=t100",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            },
+            {
+              "Name": "CRUDE OVERVIEW (not fully working)",
+              "ApiPath": "SiteAdmin_Overview",
+              "Dynamic": "!!!",
+              "Title": "",
+              "AutoLoad": "skip"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+@model List<IDictionary<string, object>>
+
+@{
+    var key = ViewBag.Key;
+    var qry = ViewBag.Qry;
+    var autoLoad = ViewBag.AutoLoad;
+}
+
+<div class="wrapper wrapper-content" style="padding-top: 10px;">
+    <div class="dynamic-info">
+        Key: @key &nbsp; Query: (@qry) &nbsp; AutoLoad: @autoLoad &nbsp;
+        @Html.ActionLink("Refresh", "Dynamic", "Dashboard", new { key = ViewBag.Key }, null)
+    </div>
+
+    <table class="table table-bordered table-sm bg-white">
+        @if (Model == null || Model.Count == 0)
+        {
+            <tr><th>"Empty Rowset"</th></tr>
+        }
+        else
+        {
+            <thead>
+                <tr>
+                    @foreach (var col in Model[0])
+                    {
+                        <th>@col.Key</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        @foreach (var col in row)
+                        {
+                            <td>@col.Value</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        }
+    </table>
+</div>
+
+@section scripts{
+    <script>
+        // Reload every minute, as the original page did.
+        setTimeout(function () { location.reload(); }, 60000);
+    </script>
+}

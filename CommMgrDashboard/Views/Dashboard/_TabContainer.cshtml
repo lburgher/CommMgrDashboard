@@ -1,0 +1,30 @@
+@model CommLogViewModel
+
+<div class="row">
+    <div class="col-12">
+        <div class="ibox float-e-margins filter-table">
+            <div class="ibox-title">
+                <div class="row justify-content-end">
+                    <div class="col-lg-3 col-md-6 pr-0">
+                        <input type="text" class="form-control searchText" placeholder="Search process logs..." onkeydown="dashboard.searchProcessLog(this);" />
+                    </div>
+                    <div class="col-lg-2 col-md-4">
+                        <div class="filter-by">
+                            <label>Filter by: </label>
+                            <select class="form-control filterDuration">
+                                <option value="1">Today</option>
+                                <option value="2">Last 60 Minutes</option>
+                                <option value="3">Last 24 hours</option>
+                                <option value="4">Last 5 days</option>
+                                <option value="5">All</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ibox-content" comm-log-id="@Model.CommLogID" log-type="@Model.LogType">
+            </div>
+        </div>
+    </div>
+</div>

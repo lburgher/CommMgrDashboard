@@ -1,0 +1,20 @@
+@{
+    ViewBag.Title = "CommMgr Dashboard - setup needed";
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox">
+        <div class="ibox-title"><h5>One more step: connect to the database</h5></div>
+        <div class="ibox-content">
+            <p>The app is running, but it doesn't know which database to read yet.</p>
+            <ol>
+                <li>In Visual Studio's Solution Explorer, find <code>appsettings.Local.template.json</code>.</li>
+                <li>Copy it and name the copy <code>appsettings.Local.json</code> (same folder).</li>
+                <li>Open the copy and replace <code>PASTE-THE-DEV-DATABASE-CONNECTION-STRING-HERE</code>
+                    with the Dev database connection string.</li>
+                <li>Save the file, then refresh this page.</li>
+            </ol>
+            <p class="text-muted">appsettings.Local.json is never committed to git, so the connection string stays on your machine.</p>
+        </div>
+    </div>
+</div>
