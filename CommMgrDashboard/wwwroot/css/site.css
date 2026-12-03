@@ -215,3 +215,17 @@
 .app-db-mismatch .app-db-value {
     color: #b45309;
 }
+
+/* --- Header clocks: local and database time --- */
+
+.dashboard-clocks .dashboard-date {
+    margin-top: 2px;
+}
+
+.clock-label {
+    display: inline-block;
+    min-width: 165px;
+    font-weight: 600;
+    color: #676a6c;
+    margin-left: 4px;
+}

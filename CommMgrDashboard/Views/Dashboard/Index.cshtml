@@ -18,7 +18,25 @@
 <div class="row wrapper border-bottom white-bg page-heading dashboard-header">
     <div class="col-lg-4 col-md-12">
         <h2>CommMgr Dashboard</h2>
-        <div class="dashboard-date"><i class="fa fa-clock-o"></i>@Model.CurrentDate</div>
+        @* Both clocks tick in the browser: local from this computer, database from the
+           database's own time read when the page loaded. *@
+        <div class="dashboard-clocks">
+            <div class="dashboard-date" title="This computer's time">
+                <i class="fa fa-clock-o"></i><span class="clock-label">Local time</span>
+                <span id="localClock">@Model.CurrentDate</span>
+            </div>
+            <div class="dashboard-date" title="The database's own clock, in @Model.DatabaseTimeLabel time">
+                <i class="fa fa-database"></i><span class="clock-label">Database time (@Model.DatabaseTimeLabel)</span>
+                @if (Model.DatabaseTime.HasValue)
+                {
+                    <span id="dbClock" data-db-time="@Model.DatabaseTime.Value.ToString("yyyy-MM-ddTHH:mm:ss.fff")">@Model.DatabaseTime.Value.ToString(DateFormats.ForHeader)</span>
+                }
+                else
+                {
+                    <span class="text-muted">unavailable</span>
+                }
+            </div>
+        </div>
     </div>
     <div class="col-lg-8 col-md-12 header-right">
         @* The database this page works on: colored the way SqlSleuth colors a server tile. *@
@@ -242,6 +260,27 @@
     <script>
         $(function () {
             dashboard.init();
+            startClocks();
         });
+
+        /** Keeps the local and database clocks in the header ticking. */
+        function startClocks() {
+            const format = (d) => d.toLocaleString('en-US', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            // The database time as read when the page was made; keep the same gap from this computer's clock.
+            const $db = $('#dbClock');
+            const dbStart = $db.length ? new Date($db.attr('data-db-time')) : null;
+            const gapMs = dbStart && !isNaN(dbStart) ? dbStart.getTime() - Date.now() : null;
+
+            const tick = () => {
+                $('#localClock').text(format(new Date()));
+                if (gapMs !== null) $db.text(format(new Date(Date.now() + gapMs)));
+            };
+            tick();
+            setInterval(tick, 1000);
+        }
     </script>
 }

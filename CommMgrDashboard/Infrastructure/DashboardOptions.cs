@@ -39,4 +39,14 @@ public class DashboardOptions
     /// database (real production, such as Live).
     /// </summary>
     public bool ConfirmOnProtected { get; set; } = true;
+
+    /// <summary>
+    /// The time zone the ADS databases keep their times in. The database's own clock is read and
+    /// converted to it (SYSDATETIMEOFFSET() AT TIME ZONE ...), so it is right on Azure SQL (UTC) and on the VMs alike.
+    /// A Windows time zone name, as SQL Server's AT TIME ZONE takes it.
+    /// </summary>
+    public string DatabaseTimeZone { get; set; } = "Pacific Standard Time";
+
+    /// <summary>The short name shown beside the database time, e.g. "Pacific".</summary>
+    public string DatabaseTimeLabel { get; set; } = "Pacific";
 }

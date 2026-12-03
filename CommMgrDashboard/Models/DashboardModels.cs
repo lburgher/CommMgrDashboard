@@ -4,7 +4,14 @@ namespace CommMgrDashboard.Models;
 
 public class DashboardVm
 {
+    /// <summary>The time on this computer when the page was made.</summary>
     public string CurrentDate { get; set; }
+
+    /// <summary>The database's time (in DatabaseTimeZone) when the page was made; null if it couldn't be read.</summary>
+    public DateTime? DatabaseTime { get; set; }
+
+    /// <summary>e.g. "Pacific".</summary>
+    public string DatabaseTimeLabel { get; set; }
 
     /// <summary>
     /// The name of the database currently used by the CommMgr Function App.
@@ -93,6 +100,9 @@ public class VueCommOverviewDto
 
     /// <summary>BIGINT in SQL: seconds until the next scheduler tick.</summary>
     public long? SecsTillNextTic { get; set; }
+
+    /// <summary>The database's current time, in the same time zone as LastBeg / LastEnd (read in the same query).</summary>
+    public DateTime DbNow { get; set; }
 }
 
 public class LogSetting

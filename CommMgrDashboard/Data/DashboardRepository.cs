@@ -2,6 +2,7 @@ using System.Data;
 using CommMgrDashboard.Infrastructure;
 using CommMgrDashboard.Models;
 using Dapper;
+using Microsoft.Extensions.Options;
 
 namespace CommMgrDashboard.Data;
 
@@ -10,8 +11,22 @@ namespace CommMgrDashboard.Data;
 /// most of these; here they are plain SQL through Dapper, so this app does not need the
 /// ADS data project.
 /// </summary>
-public class DashboardRepository(IDbConnectionFactory dbConnectionFactory)
+public class DashboardRepository(IDbConnectionFactory dbConnectionFactory, IOptions<DashboardOptions> options)
 {
+    // The database's own clock, converted to the time zone its times are kept in (Pacific).
+    // GETDATE() alone would be UTC on Azure SQL Database and Pacific on the VMs.
+    private const string DbNowSql = "CONVERT(datetime2(3), SYSDATETIMEOFFSET() AT TIME ZONE @TimeZone)";
+
+    private string TimeZone => options.Value.DatabaseTimeZone;
+
+    /// <summary>The database's current time in DatabaseTimeZone.</summary>
+    public async Task<DateTime> GetDatabaseNowAsync(CancellationToken ct = default)
+    {
+        await using var connection = await dbConnectionFactory.OpenConnectionAsync(ct);
+        return await connection.QuerySingleAsync<DateTime>(
+            new CommandDefinition($"SELECT {DbNowSql};", new { TimeZone }, cancellationToken: ct));
+    }
+
     // ============================================================
     // CommLog: one row per CommMgr process (one tab each)
     // ============================================================
@@ -106,7 +121,7 @@ public class DashboardRepository(IDbConnectionFactory dbConnectionFactory)
 
     public async Task<List<MainProcessDto>> GetMainProcessesAsync(CancellationToken ct = default)
     {
-        const string sql = @"
+        var sql = @"
         SELECT
               CommLogID AS CommLogId
             , Process
@@ -125,18 +140,22 @@ public class DashboardRepository(IDbConnectionFactory dbConnectionFactory)
             , WatchdogExecutorMsg
             , WatchdogExecutorColor
             , SecsTillNextTic
+            , " + DbNowSql + @" AS DbNow
         FROM dbo.VUE_CommOverview
         ORDER BY CommLogID;";
 
         await using var connection = await dbConnectionFactory.OpenConnectionAsync(ct);
-        var rows = await connection.QueryAsync<VueCommOverviewDto>(new CommandDefinition(sql, cancellationToken: ct));
+        var rows = await connection.QueryAsync<VueCommOverviewDto>(
+            new CommandDefinition(sql, new { TimeZone }, cancellationToken: ct));
 
         return rows.Select(MapToMainProcessDto).ToList();
     }
 
     private static MainProcessDto MapToMainProcessDto(VueCommOverviewDto x)
     {
-        var iterEnd = x.LastEnd ?? DateTime.Now;
+        // "Now" is the database's clock, not this computer's: LastBeg / LastEnd are database (Pacific) times.
+        var now = x.DbNow;
+        var iterEnd = x.LastEnd ?? now;
 
         return new MainProcessDto
         {
@@ -154,7 +173,7 @@ public class DashboardRepository(IDbConnectionFactory dbConnectionFactory)
             // milliseconds. (The original app passed whole seconds, so 5s showed as "5ms".)
             Duration = x.LastBeg != null ? (iterEnd - x.LastBeg.Value).TotalMilliseconds : 0,
 
-            LastExecution = CalculateLastExecution(iterEnd),
+            LastExecution = CalculateLastExecution(iterEnd, now),
 
             ApiParameters = x.Parameters,
             ScheduleLine1 = x.ScheduleLine1,
@@ -167,11 +186,11 @@ public class DashboardRepository(IDbConnectionFactory dbConnectionFactory)
         };
     }
 
-    private static string CalculateLastExecution(DateTime date)
+    private static string CalculateLastExecution(DateTime date, DateTime now)
     {
         var message = date.ToString(DateFormats.ForDashboard);
 
-        var timeDiff = DateTime.Now - date;
+        var timeDiff = now - date;
         if (timeDiff.Days > 0)
             return $"{message} ({timeDiff.Days} days ago)";
 

@@ -16,6 +16,7 @@ public class DashboardController(
     IDbConnectionFactory dbConnectionFactory,
     DatabaseTargets targets,
     CurrentTarget currentTarget,
+    Microsoft.Extensions.Options.IOptions<DashboardOptions> options,
     ILogger<DashboardController> logger)
     : Controller
 {
@@ -41,6 +42,7 @@ public class DashboardController(
             vm = new DashboardVm
             {
                 CurrentDate = DateTime.Now.ToString(DateFormats.ForHeader),
+                DatabaseTimeLabel = options.Value.DatabaseTimeLabel,
                 AdsDatabaseName = currentTarget.Value?.Database,
                 CommMgrDatabaseName = "<unknown>",
                 LoadError = ex.Message

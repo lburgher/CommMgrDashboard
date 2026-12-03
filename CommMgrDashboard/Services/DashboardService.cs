@@ -32,10 +32,25 @@ public class DashboardService(
         return new DashboardVm
         {
             CurrentDate = DateTime.Now.ToString(DateFormats.ForHeader),
+            DatabaseTime = await GetDatabaseTimeAsync(ct),
+            DatabaseTimeLabel = _options.DatabaseTimeLabel,
             CommMgrDatabaseName = await GetCommMgrDatabaseNameAsync(ct),
             AdsDatabaseName = dbConnectionFactory.DatabaseName,
             CommLogs = commLogs.Select(CommLogViewModel.From).ToList()
         };
+    }
+
+    private async Task<DateTime?> GetDatabaseTimeAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await repository.GetDatabaseNowAsync(ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "Could not read the database time.");
+            return null;
+        }
     }
 
     /// <summary>
