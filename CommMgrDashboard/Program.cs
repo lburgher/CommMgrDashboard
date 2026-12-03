@@ -1,15 +1,17 @@
+using CommMgrDashboard.Controllers;
 using CommMgrDashboard.Data;
 using CommMgrDashboard.Infrastructure;
 using CommMgrDashboard.Services;
+using SqlCatalog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// appsettings.Local.json holds the connection string. It is git-ignored and optional,
-// so the app still starts without it and shows a "not configured" page instead.
+// appsettings.Local.json can hold a single connection string (shown as "Local" in the
+// database picker). It is git-ignored and optional: databases normally come from SqlCatalog.
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 
 builder.Services
-    .AddControllersWithViews()
+    .AddControllersWithViews(options => options.Filters.Add<TargetFilter>())
     .AddJsonOptions(options =>
     {
         // dashboard.js expects PascalCase names (Type, Data, ErrorMessage, ...), which is
@@ -25,7 +27,15 @@ builder.Services.AddHttpClient(HttpClientNames.CommMgr, client =>
         new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
 });
 
-builder.Services.AddSingleton<IDbConnectionFactory, SqlConnectionFactory>();
+// SqlCatalog: the shared list of SQL instances and databases (read from SqlDance's settings).
+var catalogOptions = builder.Configuration.GetSection("SqlCatalog").Get<CatalogOptions>() ?? new CatalogOptions();
+builder.Services.AddSingleton(new SqlCatalogService(catalogOptions));
+builder.Services.AddSingleton<DatabaseTargets>();
+
+// The database each request works on, picked by TargetFilter.
+builder.Services.AddScoped<CurrentTarget>();
+builder.Services.AddScoped<TargetFilter>();
+builder.Services.AddScoped<IDbConnectionFactory, TargetConnectionFactory>();
 builder.Services.AddScoped<DashboardRepository>();
 builder.Services.AddScoped<DashboardService>();
 

@@ -1,3 +1,8 @@
+@using CommMgrDashboard.Data
+@inject Microsoft.Extensions.Options.IOptions<CommMgrDashboard.Infrastructure.DashboardOptions> DashboardOptions
+@{
+    var target = ViewData["Target"] as TargetDatabase;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,8 +19,18 @@
     <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
 
     @await RenderSectionAsync("Styles", required: false)
+
+    @* The current database's colors, used by site.css (SqlSleuth style: a colored border and a pale tint). *@
+    <style>
+        :root {
+            --db-color: @(target?.Color ?? "#546E7A");
+            --db-tint: @TargetDatabase.Tint(target?.Color ?? "#546E7A", 0.10);
+            --inst-color: @(target?.InstanceColor ?? "#546E7A");
+            --inst-tint: @TargetDatabase.Tint(target?.InstanceColor ?? "#546E7A", 0.14);
+        }
+    </style>
 </head>
-<body class="top-navigation">
+<body class="top-navigation @(target?.Protected == true ? "target-protected" : "")">
     <div id="wrapper">
         <div id="page-wrapper" class="gray-bg">
             <div class="row border-bottom white-bg">
@@ -24,6 +39,10 @@
                         <i class="fa fa-tachometer"></i> CommMgr Dashboard
                     </a>
                     <span class="app-subtitle">Communications Manager</span>
+                    @if (target != null)
+                    {
+                        <span class="nav-target">@target.Label</span>
+                    }
                 </nav>
             </div>
 
@@ -36,6 +55,17 @@
     <script src="~/lib/bootstrap/bootstrap.min.js"></script>
     <script src="~/lib/toastr/toastr.min.js"></script>
     <script src="~/js/common.js" asp-append-version="true"></script>
+    <script>
+        // The database this page works on. Every AJAX call sends it, so the server
+        // always answers for this page's database (several pages can show different ones).
+        window.commMgr = {
+            db: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(target?.Key ?? ""))',
+            label: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(target?.Label ?? ""))',
+            isProtected: @(target?.Protected == true ? "true" : "false"),
+            confirmOnProtected: @(DashboardOptions.Value.ConfirmOnProtected ? "true" : "false")
+        };
+        $.ajaxSetup({ headers: { 'X-CommMgr-Db': window.commMgr.db } });
+    </script>
 
     @await RenderSectionAsync("scripts", required: false)
 </body>

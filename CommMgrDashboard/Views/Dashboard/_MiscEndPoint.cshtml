@@ -39,7 +39,7 @@
                                             }
                                             @if (ep.Dynamic != "!!!")
                                             {
-                                                @Html.ActionLink($"{debugDisplay}", "Dynamic", "Dashboard", new { key = $"{ep.Dynamic}" }, new {target="_blank"})
+                                                @Html.ActionLink($"{debugDisplay}", "Dynamic", "Dashboard", new { key = $"{ep.Dynamic}", db = (ViewData["Target"] as CommMgrDashboard.Data.TargetDatabase)?.Key }, new {target="_blank"})
                                             }
                                             <a class="link-primary" onclick="dashboard.executeEndpoint(this, '@ep.Name', '@ep.ApiPath', 0);">
                                                 <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>

@@ -128,3 +128,90 @@
             background-color: #fff;
             color: #1b6ec2;
         }
+
+/* --- The current database, colored the SqlSleuth way ---
+   Server (SQL instance) color: the target tile's thick border and a 14% tint.
+   Database color: a 4px band round the dashboard and a 10% tint behind it.
+   The colors come from SqlCatalog (colors.json, SqlSleuth's choices, or per environment). */
+
+.app-navbar {
+    border-top: 6px solid var(--db-color);
+}
+
+.nav-target {
+    margin-left: auto;
+    font-weight: 600;
+    color: var(--db-color);
+    font-size: 13px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.target-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 3px solid var(--inst-color);
+    background-color: var(--inst-tint);
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+.env-badge {
+    background-color: var(--db-color);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border-radius: 4px;
+    padding: 6px 10px;
+    white-space: nowrap;
+}
+
+    .env-badge .fa {
+        margin-right: 4px;
+    }
+
+.target-pick select {
+    min-width: 320px;
+    font-weight: 600;
+}
+
+.target-server {
+    font-size: 11px;
+    color: #555;
+    margin-top: 2px;
+}
+
+    .target-server .fa {
+        margin-right: 4px;
+    }
+
+.target-band {
+    border: 4px solid var(--db-color);
+    background-color: var(--db-tint);
+    border-radius: 6px;
+    margin-top: 10px;
+}
+
+.protected-banner {
+    background: repeating-linear-gradient(135deg, var(--db-color), var(--db-color) 14px, #a31f1f 14px, #a31f1f 28px);
+    color: #fff;
+    font-weight: 700;
+    padding: 6px 15px;
+    margin: 0 -15px;
+}
+
+.target-alert {
+    margin: 10px 0 0 0;
+}
+
+.app-db-mismatch .app-db-name,
+.app-db-mismatch .app-db-value {
+    color: #b45309;
+}

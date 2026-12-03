@@ -10,6 +10,22 @@ function toIntOrNull(value) {
     return isNaN(n) ? null : n;
 }
 
+/**
+ * On a protected database (real production, such as Live), asks before an action that changes it.
+ * Returns true to go ahead.
+ */
+function confirmProtected(what) {
+    const cm = window.commMgr || {};
+    if (!cm.isProtected || !cm.confirmOnProtected) return true;
+    return window.confirm(`${what}\n\nThis is ${cm.label}: it changes the real production system.\n\nGo ahead?`);
+}
+
+/** The current page's database, as ?db= for links that open a new page. */
+function dbQuery(prefix) {
+    const db = (window.commMgr || {}).db;
+    return db ? `${prefix}db=${encodeURIComponent(db)}` : '';
+}
+
 function openMultiplePages() {
     const urlsToOpen = [
         '/Dashboard/Dynamic?key=VUE_CandidatesAwaitingOutCall',
@@ -26,7 +42,7 @@ function openMultiplePages() {
 
     var url;
     for (url of urlsToOpen) {
-        window.open(url, '_blank');
+        window.open(url + dbQuery('&'), '_blank');
     }
 };
 
@@ -448,6 +464,13 @@ var dashboard = function () {
 
         updateProcessStatus = function ($this) {
 
+            const turningOn = $($this).is(':checked');
+            const processType = $($this).closest('tr').data('type');
+            if (!confirmProtected(`Turn ${turningOn ? 'ON' : 'OFF'} ${processType}?`)) {
+                $($this).prop('checked', !turningOn);
+                return;
+            }
+
             const successCallback = (response) => {
 
                 switch (response.Type) {
@@ -545,10 +568,39 @@ var dashboard = function () {
         },
 
         /** The address that opens the dashboard on a given tab, such as /?tab=OBM. */
-        tabUrl = function (tabName) {
-            return (!tabName || tabName === 'OVERVIEW')
-                ? window.location.pathname
-                : `${window.location.pathname}?tab=${encodeURIComponent(tabName)}`;
+        tabUrl = function (tabName, db) {
+            const params = new URLSearchParams();
+            const database = db || (window.commMgr || {}).db;
+            if (database) params.set('db', database);
+            if (tabName && tabName !== 'OVERVIEW') params.set('tab', tabName);
+            const query = params.toString();
+            return query ? `${window.location.pathname}?${query}` : window.location.pathname;
+        },
+
+        /** Database picker: open the chosen database on the same tab. */
+        configureDatabasePicker = function () {
+            $('#dbPicker').on('change', function () {
+                const tabName = $('#tabList li.active').attr('data-tab-name');
+                window.location.href = tabUrl(tabName, $(this).val());
+            });
+
+            // The page opens with the active databases; add the previous copies found on the servers.
+            $.ajax({ url: `/${controller}/Databases`, type: 'GET' })
+                .done(function (list) {
+                    if (!Array.isArray(list) || list.length === 0) return;
+
+                    const current = (window.commMgr || {}).db;
+                    const $picker = $('#dbPicker').empty();
+                    let $group = null, groupLabel = null;
+
+                    list.forEach(function (d) {
+                        if (d.EnvironmentLabel !== groupLabel) {
+                            groupLabel = d.EnvironmentLabel;
+                            $group = $('<optgroup>').attr('label', groupLabel).appendTo($picker);
+                        }
+                        $('<option>').val(d.Key).text(d.Label).prop('selected', d.Key === current).appendTo($group);
+                    });
+                });
         },
 
         /** Opens the tab named in the address (?tab=OBM, or #tab-23 from "Open link in new tab"). */
@@ -588,6 +640,8 @@ var dashboard = function () {
         },
 
         executeProcess = function ($this, debug) {
+
+            if (!confirmProtected(`Run ${$($this).closest('tr').data('type')}?`)) return;
 
             changeExecuteStatus(true, $this);
 
@@ -773,6 +827,8 @@ var dashboard = function () {
 
         saveSettings = function ($this) {
 
+            if (!confirmProtected(`Save the settings for ${$('#hdnProcessName').val()}?`)) return;
+
             let toolTipcontent = $('.summer-note').summernote('code');
             const data = {
                 'CommLogId': toInt($('#hdnCommLogId').val()),
@@ -952,6 +1008,8 @@ var dashboard = function () {
 
                 filterProcessWithFilterDuration($(this));
             });
+
+            configureDatabasePicker();
 
             // Open the tab named in the address, if any.
             selectInitialTab();

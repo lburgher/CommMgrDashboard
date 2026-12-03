@@ -27,4 +27,16 @@ public class DashboardOptions
     /// How long to wait for a Run or Monitor call before reporting that it is taking longer than expected.
     /// </summary>
     public int RequestTimeoutSeconds { get; set; } = 30;
+
+    /// <summary>
+    /// The name of this app's access list in SqlCatalog (apps\CommMgrDashboard.json),
+    /// which says which databases the picker shows.
+    /// </summary>
+    public string CatalogAppName { get; set; } = "CommMgrDashboard";
+
+    /// <summary>
+    /// Ask "Are you sure?" before Run, the Off/On switch and Save settings on a protected
+    /// database (real production, such as Live).
+    /// </summary>
+    public bool ConfirmOnProtected { get; set; } = true;
 }

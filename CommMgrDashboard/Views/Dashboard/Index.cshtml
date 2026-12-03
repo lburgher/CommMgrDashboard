@@ -9,12 +9,43 @@
     <link href="~/css/dashboard.css" rel="stylesheet" asp-append-version="true" />
 }
 
+@{
+    var target = Model.Target;
+    var mismatch = !string.IsNullOrEmpty(Model.CommMgrDatabaseName) && Model.CommMgrDatabaseName != "<unknown>"
+                   && !string.Equals(Model.CommMgrDatabaseName, Model.AdsDatabaseName, StringComparison.OrdinalIgnoreCase);
+}
+
 <div class="row wrapper border-bottom white-bg page-heading dashboard-header">
-    <div class="col-sm-6">
+    <div class="col-lg-4 col-md-12">
         <h2>CommMgr Dashboard</h2>
         <div class="dashboard-date"><i class="fa fa-clock-o"></i>@Model.CurrentDate</div>
     </div>
-    <div class="col-sm-6">
+    <div class="col-lg-8 col-md-12 header-right">
+        @* The database this page works on: colored the way SqlSleuth colors a server tile. *@
+        <div class="target-tile" title="@target?.InstanceLabel">
+            <span class="env-badge">
+                @if (target?.Protected == true)
+                {
+                    <i class="fa fa-shield"></i>
+                }
+                @target?.EnvironmentLabel@(target?.Copy > 0 ? $" PREV {target.Copy}" : "")
+            </span>
+            <div class="target-pick">
+                <select id="dbPicker" class="form-control form-control-sm" aria-label="Database">
+                    @foreach (var group in Model.Targets.GroupBy(d => d.EnvironmentLabel))
+                    {
+                        <optgroup label="@group.Key">
+                            @foreach (var d in group)
+                            {
+                                <option value="@d.Key" selected="@(d.Key == target?.Key)">@d.Label</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+                <div class="target-server"><i class="fa fa-server"></i>@target?.Server</div>
+            </div>
+        </div>
+
         @* The database each app uses, with an icon for what the app does: ADS dispatches workers
            to employers; CommMgr sends the texts, messages and emails. *@
         <div class="app-dbs">
@@ -27,12 +58,13 @@
                     <div class="app-db-value"><i class="fa fa-database"></i>@Model.AdsDatabaseName</div>
                 </div>
             </div>
-            <div class="app-db" title="CommMgr database: @Model.CommMgrDatabaseName">
+            <div class="app-db @(mismatch ? "app-db-mismatch" : "")"
+                 title="@(mismatch ? $"CommMgr is using {Model.CommMgrDatabaseName}, not {Model.AdsDatabaseName}: Run buttons act on CommMgr's database." : $"CommMgr database: {Model.CommMgrDatabaseName}")">
                 <div class="app-db-icon is-neutral" aria-hidden="true">
                     <i class="fa fa-comment app-db-icon-main"></i><i class="fa fa-envelope app-db-icon-badge"></i>
                 </div>
                 <div>
-                    <div class="app-db-name">CommMgr</div>
+                    <div class="app-db-name">CommMgr @if (mismatch) { <i class="fa fa-exclamation-triangle"></i> }</div>
                     <div class="app-db-value"><i class="fa fa-database"></i>@Model.CommMgrDatabaseName</div>
                 </div>
             </div>
@@ -40,7 +72,27 @@
     </div>
 </div>
 
-<div class="wrapper wrapper-content animated fadeIn" style="padding-top: 10px;">
+@if (target?.Protected == true)
+{
+    <div class="protected-banner">
+        <i class="fa fa-shield"></i> @target.EnvironmentLabel: Run, the Off/On switches and Save settings change the real production system.
+    </div>
+}
+@if (!string.IsNullOrEmpty(Model.RejectedKey))
+{
+    <div class="alert alert-warning target-alert">
+        The database <strong>@Model.RejectedKey</strong> isn't available to this app, so @target?.Label opened instead.
+    </div>
+}
+@if (!string.IsNullOrEmpty(Model.LoadError))
+{
+    <div class="alert alert-danger target-alert">
+        <strong>Could not read @target?.Label.</strong> @Model.LoadError
+        <div class="small mt-1">Pick another database above, or fix the problem and refresh.</div>
+    </div>
+}
+
+<div class="wrapper wrapper-content animated fadeIn target-band" style="padding-top: 10px;">
     <div class="row">
         <div class="col-lg-12">
 

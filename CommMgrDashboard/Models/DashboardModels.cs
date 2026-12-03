@@ -16,7 +16,19 @@ public class DashboardVm
     /// </summary>
     public string AdsDatabaseName { get; set; }
 
-    public List<CommLogViewModel> CommLogs { get; set; }
+    public List<CommLogViewModel> CommLogs { get; set; } = [];
+
+    /// <summary>The database this page works on.</summary>
+    public CommMgrDashboard.Data.TargetDatabase Target { get; set; }
+
+    /// <summary>The databases for the picker (active ones; previous copies are added by the page).</summary>
+    public List<CommMgrDashboard.Data.TargetDatabase> Targets { get; set; } = [];
+
+    /// <summary>Why the page could not read the database, if it couldn't.</summary>
+    public string LoadError { get; set; }
+
+    /// <summary>A ?db= value that is not available, so the default was opened instead.</summary>
+    public string RejectedKey { get; set; }
 }
 
 public class MainProcessDto

@@ -9,7 +9,7 @@
 <div class="wrapper wrapper-content" style="padding-top: 10px;">
     <div class="dynamic-info">
         Key: @key &nbsp; Query: (@qry) &nbsp; AutoLoad: @autoLoad &nbsp;
-        @Html.ActionLink("Refresh", "Dynamic", "Dashboard", new { key = ViewBag.Key }, null)
+        @Html.ActionLink("Refresh", "Dynamic", "Dashboard", new { key = ViewBag.Key, db = (ViewData["Target"] as CommMgrDashboard.Data.TargetDatabase)?.Key }, null)
     </div>
 
     <table class="table table-bordered table-sm bg-white">

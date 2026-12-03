@@ -16,6 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The shared list of SQL instances and databases: R:\Apps\SqlCatalog -->
+    <ProjectReference Include="..\..\SqlCatalog\src\SqlCatalog\SqlCatalog.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Local settings hold the connection string. Never publish them. -->
     <Content Update="appsettings.Local.json" CopyToPublishDirectory="Never" />
     <Content Update="appsettings.Local.template.json" CopyToPublishDirectory="Never" />

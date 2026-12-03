@@ -3,4 +3,5 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="CommMgrDashboard/CommMgrDashboard.csproj" />
+  <Project Path="../SqlCatalog/src/SqlCatalog/SqlCatalog.csproj" />
 </Solution>

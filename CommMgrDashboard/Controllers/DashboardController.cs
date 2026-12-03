@@ -14,16 +14,62 @@ namespace CommMgrDashboard.Controllers;
 public class DashboardController(
     DashboardService dashboardService,
     IDbConnectionFactory dbConnectionFactory,
+    DatabaseTargets targets,
+    CurrentTarget currentTarget,
     ILogger<DashboardController> logger)
     : Controller
 {
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         if (!dbConnectionFactory.IsConfigured)
+        {
+            ViewBag.Problems = targets.Problems;
+            ViewBag.SqlDanceFolder = targets.SqlDanceFolder;
+            ViewBag.CatalogFolder = targets.CatalogFolder;
             return View("NotConfigured");
+        }
 
-        var vm = await dashboardService.GetDashboardModelAsync(cancellationToken);
+        DashboardVm vm;
+        try
+        {
+            vm = await dashboardService.GetDashboardModelAsync(cancellationToken);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            // Unreachable server, missing password ...: still show the page, so another database can be picked.
+            logger.LogError(ex, "Could not load the dashboard for {Target}", currentTarget.Value?.Key);
+            vm = new DashboardVm
+            {
+                CurrentDate = DateTime.Now.ToString(DateFormats.ForHeader),
+                AdsDatabaseName = currentTarget.Value?.Database,
+                CommMgrDatabaseName = "<unknown>",
+                LoadError = ex.Message
+            };
+        }
+
+        vm.Target = currentTarget.Value;
+        vm.RejectedKey = currentTarget.RejectedKey;
+        vm.Targets = await targets.ListAsync(findPrevious: false, cancellationToken);
         return View(vm);
+    }
+
+    /// <summary>
+    /// The databases for the picker, including the previous copies found on each server.
+    /// The page asks for this after it has loaded, because asking the servers can take a few seconds.
+    /// </summary>
+    public async Task<IActionResult> Databases(CancellationToken cancellationToken)
+    {
+        var list = await targets.ListAsync(findPrevious: true, cancellationToken);
+        return Json(list.Select(d => new
+        {
+            d.Key,
+            d.Label,
+            d.Environment,
+            d.EnvironmentLabel,
+            d.Copy,
+            d.Protected,
+            d.Color
+        }));
     }
 
     public async Task<IActionResult> GetMainProcesses(CancellationToken cancellationToken)
