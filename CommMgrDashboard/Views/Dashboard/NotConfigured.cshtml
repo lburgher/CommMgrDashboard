@@ -9,15 +9,16 @@
         <div class="ibox-content">
             <p>The app is running, but it found no database it is allowed to use.</p>
 
-            <p>It reads its list of databases from <strong>SqlCatalog</strong>, which reads SqlDance's settings:</p>
+            <p>It reads its list of databases from <strong>SqlCatalog</strong> (SQL instances, passwords, app lists), with the tracks and environments from SqlDance:</p>
             <ul>
-                <li>SqlDance's settings folder: <code>@ViewBag.SqlDanceFolder</code></li>
                 <li>SqlCatalog's settings folder: <code>@ViewBag.CatalogFolder</code></li>
+                <li>SqlDance's settings folder: <code>@ViewBag.SqlDanceFolder</code></li>
             </ul>
 
             <p>Check that:</p>
             <ol>
-                <li>SqlDance has run on this computer, so its settings folder exists (Configure &gt; SQL Instances and Tracks are filled in).</li>
+                <li>SqlCatalog has its SQL instances (open the SqlCatalog editor), and their passwords are set on this computer (its Passwords tab).</li>
+                <li>SqlDance's settings folder exists on this computer, with its Tracks filled in.</li>
                 <li>SqlCatalog's folder has <code>apps\CommMgrDashboard.json</code>, and its <code>Allow</code> list matches a track there (for example <code>"ADS.*"</code>).</li>
             </ol>
 

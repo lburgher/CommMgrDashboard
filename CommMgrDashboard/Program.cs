@@ -27,7 +27,7 @@ builder.Services.AddHttpClient(HttpClientNames.CommMgr, client =>
         new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
 });
 
-// SqlCatalog: the shared list of SQL instances and databases (read from SqlDance's settings).
+// SqlCatalog: the shared list of SQL instances, databases and passwords (R:\Apps\SqlCatalog).
 var catalogOptions = builder.Configuration.GetSection("SqlCatalog").Get<CatalogOptions>() ?? new CatalogOptions();
 builder.Services.AddSingleton(new SqlCatalogService(catalogOptions));
 builder.Services.AddSingleton<DatabaseTargets>();
