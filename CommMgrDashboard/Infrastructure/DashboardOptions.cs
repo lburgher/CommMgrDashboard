@@ -49,4 +49,25 @@ public class DashboardOptions
 
     /// <summary>The short name shown beside the database time, e.g. "Pacific".</summary>
     public string DatabaseTimeLabel { get; set; } = "Pacific";
+
+    /// <summary>
+    /// The warning bar under the header on a protected database (real production, such as Live):
+    ///   "Stripes" - the database color striped with ProtectedBannerStripeColor (the default, the loudest)
+    ///   "Subtle"  - the database color with faint darker stripes
+    ///   "Solid"   - the database color, no stripes
+    ///   "Off"     - no bar (the shield on the database badge and the "Are you sure?" questions stay)
+    /// </summary>
+    public string ProtectedBanner { get; set; } = "Stripes";
+
+    /// <summary>The second stripe color for "Stripes", e.g. "#a31f1f" (dark red) or "#333333".</summary>
+    public string ProtectedBannerStripeColor { get; set; } = "#a31f1f";
+
+    /// <summary>ProtectedBanner as a CSS class: banner-stripes, banner-subtle, banner-solid, or "" for Off.</summary>
+    public string ProtectedBannerClass => (ProtectedBanner ?? "").Trim().ToLowerInvariant() switch
+    {
+        "off" or "none" or "false" => "",
+        "subtle" => "banner-subtle",
+        "solid" => "banner-solid",
+        _ => "banner-stripes"
+    };
 }

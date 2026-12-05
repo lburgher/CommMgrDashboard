@@ -1,4 +1,5 @@
 @model DashboardVm
+@inject Microsoft.Extensions.Options.IOptions<DashboardOptions> Options
 
 @{
     ViewBag.Title = "CommMgr Dashboard";
@@ -90,9 +91,10 @@
     </div>
 </div>
 
-@if (target?.Protected == true)
+@if (target?.Protected == true && Options.Value.ProtectedBannerClass != "")
 {
-    <div class="protected-banner">
+    @* Style set by Dashboard:ProtectedBanner / ProtectedBannerStripeColor in appsettings.json. *@
+    <div class="protected-banner @Options.Value.ProtectedBannerClass" style="--banner-stripe: @Options.Value.ProtectedBannerStripeColor;">
         <i class="fa fa-shield"></i> @target.EnvironmentLabel: Run, the Off/On switches and Save settings change the real production system.
     </div>
 }

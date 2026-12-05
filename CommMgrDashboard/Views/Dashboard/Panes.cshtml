@@ -32,6 +32,11 @@
         </button>
     </div>
     <span class="panes-hint">Pick each pane's database and tab inside the pane. Middle-click a tab to open it as a full page.</span>
+    @* Each pane shows its own database time; this computer's time is shown once, here. *@
+    <span class="panes-clock" title="This computer's time">
+        <i class="fa fa-clock-o"></i><span class="clock-label">Local time</span>
+        <span id="localClock">@DateTime.Now.ToString(DateFormats.ForHeader)</span>
+    </span>
 </div>
 
 <div id="panes" class="panes"></div>
@@ -43,4 +48,16 @@
         };
     </script>
     <script src="~/js/panes.js" asp-append-version="true"></script>
+    <script>
+        // Keeps the local clock in the toolbar ticking (same format as the single page's header).
+        $(function () {
+            const format = (d) => d.toLocaleString('en-US', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+            const tick = () => $('#localClock').text(format(new Date()));
+            tick();
+            setInterval(tick, 1000);
+        });
+    </script>
 }

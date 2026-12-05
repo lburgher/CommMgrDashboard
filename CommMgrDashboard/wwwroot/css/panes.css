@@ -24,6 +24,17 @@
     margin-left: 10px;
 }
 
+/* This computer's time, at the right end of the toolbar. */
+.panes-clock {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+    .panes-clock .clock-label {
+        min-width: 0;
+        margin-right: 6px;
+    }
+
 .panes-toolbar .btn.active {
     background-color: #1b6ec2;
     border-color: #1b6ec2;
