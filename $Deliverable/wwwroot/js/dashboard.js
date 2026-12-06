@@ -568,11 +568,16 @@ var dashboard = function () {
         },
 
         /** The address that opens the dashboard on a given tab, such as /?tab=OBM. */
-        tabUrl = function (tabName, db) {
+        /**
+         * The address of this page on a tab (and database). In a pane, it stays embedded,
+         * unless fullPage is true (opening it in a new browser tab gives the whole page).
+         */
+        tabUrl = function (tabName, db, fullPage = false) {
             const params = new URLSearchParams();
             const database = db || (window.commMgr || {}).db;
             if (database) params.set('db', database);
             if (tabName && tabName !== 'OVERVIEW') params.set('tab', tabName);
+            if ((window.commMgr || {}).embed && !fullPage) params.set('embed', '1');
             const query = params.toString();
             return query ? `${window.location.pathname}?${query}` : window.location.pathname;
         },
@@ -959,7 +964,7 @@ var dashboard = function () {
                 // Ctrl+click opens this tab in a new browser tab instead.
                 if (e.ctrlKey || e.metaKey) {
                     e.stopImmediatePropagation();
-                    window.open(tabUrl(tabName), '_blank');
+                    window.open(tabUrl(tabName, null, true), '_blank');
                     return false;
                 }
 
@@ -983,7 +988,7 @@ var dashboard = function () {
                 if (e.button !== 1) return;
                 e.preventDefault();
                 e.stopImmediatePropagation();
-                window.open(tabUrl($(this).parent().attr('data-tab-name')), '_blank');
+                window.open(tabUrl($(this).parent().attr('data-tab-name'), null, true), '_blank');
                 return false;
             });
             $('.dashboard-popover').popover({

@@ -229,3 +229,109 @@
     color: #676a6c;
     margin-left: 4px;
 }
+
+/* --- Top bar: Single / Panes links --- */
+
+.app-views {
+    margin-left: 24px;
+}
+
+    .app-views a {
+        margin-right: 14px;
+        color: #676a6c;
+        font-weight: 600;
+    }
+
+        .app-views a:hover {
+            color: #1b6ec2;
+        }
+
+/* --- Embedded: the page as one pane of the Panes page (?embed=1) ---
+   No top bar (left out by the layout), and a compact header: just the database
+   tile and the database clock. */
+
+body.embedded {
+    background: #fff;
+}
+
+.embedded #page-wrapper {
+    padding: 0 6px;
+    min-height: 0;
+}
+
+.embedded .dashboard-header {
+    padding: 4px 6px;
+    margin: 0 -6px;
+}
+
+    .embedded .dashboard-header h2,
+    .embedded .dashboard-header .app-dbs,
+    .embedded .dashboard-clocks .dashboard-date:first-child {
+        display: none;
+    }
+
+    .embedded .dashboard-header > div {
+        flex: 0 0 auto;
+        max-width: none;
+        width: auto;
+    }
+
+    .embedded .dashboard-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+.embedded .target-pick select {
+    min-width: 220px;
+}
+
+.embedded .target-band {
+    margin-top: 4px;
+    padding: 4px !important;
+}
+
+.embedded .protected-banner {
+    margin: 0 -6px;
+    padding: 3px 8px;
+    font-size: 12px;
+}
+
+.embedded .wrapper-content {
+    padding: 4px;
+}
+
+/* Embedded: smaller database tile, and a slimmer "Dashboard" bar, to leave room for the grid. */
+.embedded .target-tile {
+    padding: 2px 6px;
+    border-width: 2px;
+}
+
+.embedded .env-badge {
+    padding: 3px 8px;
+    font-size: 12px;
+}
+
+.embedded .target-server {
+    display: none;
+}
+
+.embedded .clock-label {
+    min-width: 0;
+    margin-right: 6px;
+}
+
+.embedded .ibox-title.top-setting {
+    min-height: 0;
+    padding: 4px 10px;
+}
+
+    .embedded .ibox-title.top-setting h5 {
+        display: none;
+    }
+
+.embedded .target-alert {
+    margin-top: 4px;
+    padding: 6px 10px;
+}
