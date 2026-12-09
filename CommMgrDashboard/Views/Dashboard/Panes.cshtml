@@ -12,32 +12,34 @@
 @* Several dashboards at once. Each pane is the dashboard page itself, embedded, with its own
    database, tab and refresh timers. The layout and each pane's database and tab are kept in
    the address (so it can be bookmarked) and in this browser for next time. *@
-<div class="panes-toolbar">
-    <span class="panes-toolbar-label">Layout</span>
-    <div class="btn-group btn-group-sm" role="group" aria-label="Layout">
-        <button type="button" class="btn btn-outline-secondary" data-layout="1" title="One pane">
-            <span class="layout-icon l-1"><i></i></span>
-        </button>
-        <button type="button" class="btn btn-outline-secondary" data-layout="2v" title="Two side by side">
-            <span class="layout-icon l-2v"><i></i><i></i></span>
-        </button>
-        <button type="button" class="btn btn-outline-secondary" data-layout="2h" title="Two, one above the other">
-            <span class="layout-icon l-2h"><i></i><i></i></span>
-        </button>
-        <button type="button" class="btn btn-outline-secondary" data-layout="3v" title="Three side by side">
-            <span class="layout-icon l-3v"><i></i><i></i><i></i></span>
-        </button>
-        <button type="button" class="btn btn-outline-secondary" data-layout="4" title="Four, two by two">
-            <span class="layout-icon l-4"><i></i><i></i><i></i><i></i></span>
-        </button>
-    </div>
-    <span class="panes-hint">Pick each pane's database and tab inside the pane. Middle-click a tab to open it as a full page.</span>
-    @* Each pane shows its own database time; this computer's time is shown once, here. *@
-    <span class="panes-clock" title="This computer's time">
-        <i class="fa fa-clock-o"></i><span class="clock-label">Local time</span>
-        <span id="localClock">@DateTime.Now.ToString(DateFormats.ForHeader)</span>
+@* The layout buttons and this computer's clock sit in the top bar (the layout's NavExtra section). *@
+@section NavExtra{
+    <span class="panes-toolbar">
+        <span class="panes-toolbar-label" title="Pick each pane's database and tab inside the pane. The arrow button beside a pane's tab opens it as a full page.">Layout</span>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Layout">
+            <button type="button" class="btn btn-outline-secondary" data-layout="1" title="One pane">
+                <span class="layout-icon l-1"><i></i></span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-layout="2v" title="Two side by side">
+                <span class="layout-icon l-2v"><i></i><i></i></span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-layout="2h" title="Two, one above the other">
+                <span class="layout-icon l-2h"><i></i><i></i></span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-layout="3v" title="Three side by side">
+                <span class="layout-icon l-3v"><i></i><i></i><i></i></span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-layout="4" title="Four, two by two">
+                <span class="layout-icon l-4"><i></i><i></i><i></i><i></i></span>
+            </button>
+        </div>
+        @* Each pane shows its own database time; this computer's time is shown once, here. *@
+        <span class="panes-clock" title="This computer's time">
+            <i class="fa fa-clock-o"></i><span class="clock-label" id="localLabel">Local time</span>
+            <span id="localClock">@DateTime.Now.ToString(DateFormats.ForHeader)</span>
+        </span>
     </span>
-</div>
+}
 
 <div id="panes" class="panes"></div>
 
@@ -55,6 +57,14 @@
                 weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
                 hour: '2-digit', minute: '2-digit'
             });
+            // This computer's time zone, as on the single page: "Local time (Eastern)".
+            try {
+                const part = new Intl.DateTimeFormat('en-US', { timeZoneName: 'long' })
+                    .formatToParts(new Date()).find(p => p.type === 'timeZoneName');
+                const zone = part ? part.value.replace(/ (Standard|Daylight|Summer) Time$/, '').replace(/ Time$/, '') : '';
+                if (zone) $('#localLabel').text(`Local time (${zone})`);
+            } catch (e) { }
+
             const tick = () => $('#localClock').text(format(new Date()));
             tick();
             setInterval(tick, 1000);

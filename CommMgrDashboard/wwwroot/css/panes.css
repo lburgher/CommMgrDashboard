@@ -4,13 +4,12 @@
    ============================================================ */
 
 .panes-toolbar {
+    /* In the top bar, after Single / Panes. */
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
-    background: #fff;
-    border-bottom: 1px solid #e7eaec;
-    margin: 0 -15px;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
 }
 
 .panes-toolbar-label {
@@ -27,6 +26,7 @@
 /* This computer's time, at the right end of the toolbar. */
 .panes-clock {
     margin-left: auto;
+    margin-right: 10px;
     white-space: nowrap;
 }
 
@@ -71,7 +71,7 @@
     display: grid;
     gap: 8px;
     padding: 8px 0;
-    height: calc(100vh - 110px);
+    height: calc(100vh - 60px);   /* fitted exactly by panes.js */
     min-height: 400px;
 }
 

@@ -7,6 +7,8 @@
     <RootNamespace>CommMgrDashboard</RootNamespace>
     <AssemblyName>CommMgrDashboard</AssemblyName>
     <Product>CommMgr Dashboard</Product>
+    <!-- The gauge logo: the exe's icon (Start menu shortcut, taskbar); wwwroot\favicon.ico is the same for the browser. -->
+    <ApplicationIcon>CommMgrDashboard.ico</ApplicationIcon>
     <Description>Stand-alone copy of the ADS Dashboard for the Communications Manager (CommMgr).</Description>
   </PropertyGroup>
 

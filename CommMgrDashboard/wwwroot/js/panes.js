@@ -59,6 +59,9 @@
             params.append('p', `${p.db}${SEPARATOR}${p.tab}`);
         });
         window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+
+        // The browser tab's title lists the panes' tabs, e.g. "QMSG+QIVR+MSG+IVR - CommMgr".
+        document.title = `${visiblePanes().map(function (p) { return p.tab || 'OVERVIEW'; }).join('+')} - CommMgr`;
     }
 
     /** The panes the current layout shows (state keeps up to 4, so switching layouts loses nothing). */
@@ -198,4 +201,12 @@
 
     render();
     setInterval(syncAll, 1500);
+
+    // The grid fills the window below the top bar.
+    function fitPanes() {
+        const top = $panes.offset().top;
+        $panes.css('height', `${Math.max(400, window.innerHeight - top - 8)}px`);
+    }
+    fitPanes();
+    $(window).on('resize', fitPanes);
 })();

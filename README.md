@@ -29,6 +29,16 @@ The database picker in the header lists the databases from **SqlCatalog**, which
 
 A single connection string in `appsettings.Local.json` still works too; it shows in the picker as LOCAL.
 
+## Tabs and clocks
+
+- **Tabs are a dropdown** beside the database picker, to save space. Beside it: open this tab as a full page in a new
+  browser tab, refresh it, and its settings (the gear, on tabs that have settings).
+  Hover over the dropdown to see the selected tab's schedule description; while the list is open, each tab shows its short label.
+- **The browser tab's title** shows the tab and the environment, e.g. `OBM | LIVE PROD - CommMgr`. On the Panes page
+  it lists every pane's tab, e.g. `QMSG+QIVR+MSG+IVR - CommMgr`.
+- **Clocks:** local time and database time, each with its time zone. On the single page, when they show the same time
+  they share one line: "Local and database time".
+
 ## Panes
 
 **Panes** in the top bar (or `/Dashboard/Panes`) shows several dashboards at once:
@@ -38,7 +48,7 @@ one, two side by side, two stacked, three side by side, or four (two by two).
   Each pane refreshes on its own, with its own auto-refresh settings.
 - Each pane's bar takes its database's color, with a shield on Live.
 - The bar's buttons: **reload** the pane, **fill the window** with it (click again to go back), and **open it as a full page** in a new browser tab.
-  Middle-click or Ctrl+click a tab inside a pane does the same for that tab.
+  The arrow button beside a pane's tab picker does the same.
 - The layout and every pane's database and tab are kept in the address, so a bookmark brings back the same set,
   and in the browser, so `/Dashboard/Panes` opens the way you left it.
 - Switching to fewer panes hides the extra ones without forgetting them; switching back brings them back.

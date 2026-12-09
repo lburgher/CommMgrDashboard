@@ -12,6 +12,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@(ViewBag.Title ?? "CommMgr Dashboard")</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="icon" href="~/images/logo.svg" type="image/svg+xml" />
 
     @* The same libraries and theme the ADS site uses, copied locally into wwwroot/lib. *@
     <link href="~/lib/bootstrap/bootstrap.min.css" rel="stylesheet" />
@@ -41,13 +43,15 @@
                 <div class="row border-bottom white-bg">
                     <nav class="navbar navbar-static-top app-navbar" role="navigation">
                         <a class="navbar-brand app-brand" asp-controller="Dashboard" asp-action="Index">
-                            <i class="fa fa-tachometer"></i> CommMgr Dashboard
+                            <img class="app-logo" src="~/images/logo.svg" alt="" /> CommMgr Dashboard
                         </a>
                         <span class="app-subtitle">Communications Manager</span>
                         <span class="app-views">
                             <a asp-controller="Dashboard" asp-action="Index"><i class="fa fa-square-o"></i> Single</a>
                             <a asp-controller="Dashboard" asp-action="Panes"><i class="fa fa-th-large"></i> Panes</a>
                         </span>
+                        @* The Panes page puts its layout buttons and clock here, to save a row. *@
+                        @await RenderSectionAsync("NavExtra", required: false)
                         @if (target != null)
                         {
                             <span class="nav-target">@target.Label</span>

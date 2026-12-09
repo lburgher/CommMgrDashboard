@@ -20,12 +20,6 @@ function confirmProtected(what) {
     return window.confirm(`${what}\n\nThis is ${cm.label}: it changes the real production system.\n\nGo ahead?`);
 }
 
-/** The current page's database, as ?db= for links that open a new page. */
-function dbQuery(prefix) {
-    const db = (window.commMgr || {}).db;
-    return db ? `${prefix}db=${encodeURIComponent(db)}` : '';
-}
-
 /**
  * The browser tab's title: the dashboard tab first, then the database's environment,
  * e.g. "OBM | LIVE PROD - CommMgr", so several open dashboards can be told apart.
@@ -37,26 +31,6 @@ function setPageTitle(tabName) {
     if (cm.envLabel) parts.push(cm.envLabel);
     document.title = parts.length ? `${parts.join(' | ')} - CommMgr` : 'CommMgr Dashboard';
 }
-
-function openMultiplePages() {
-    const urlsToOpen = [
-        '/Dashboard/Dynamic?key=VUE_CandidatesAwaitingOutCall',
-        '/Dashboard/Dynamic?key=VUE_OutCallsAwaitingRedial',
-        '/Dashboard/Dynamic?key=VUE_CommCallsOnHold',
-        '/Dashboard/Dynamic?key=VUE_CommDIAL',
-        '/Dashboard/Dynamic?key=VUE_CommEmailServer',
-        '/Dashboard/Dynamic?key=VUE_CommInCall',
-        '/Dashboard/Dynamic?key=VUE_CommOutCall',
-        '/Dashboard/Dynamic?key=VUE_CommModNotification',
-        '/Dashboard/Dynamic?key=VUE_CommSignIn',
-        '/Dashboard/Dynamic?key=VUE_CommSignOut'
-    ];
-
-    var url;
-    for (url of urlsToOpen) {
-        window.open(url + dbQuery('&'), '_blank');
-    }
-};
 
 const controller = 'Dashboard';
 const descSort = 'DESC';
@@ -99,12 +73,12 @@ var dashboard = function () {
 
     var setRefreshIconAnimation = function () {
 
-        $('.tabs-container .refresh-icon').addClass('rotate');
+        $('.tab-refresh').addClass('rotate');
     },
 
         removeRefreshIconAnimation = function () {
 
-            $('.tabs-container .refresh-icon').removeClass('rotate');
+            $('.tab-refresh').removeClass('rotate');
         },
 
         getMainProcesses = function () {
@@ -963,6 +937,59 @@ var dashboard = function () {
             $('.setting-popup').slideToggle();
         },
 
+        /**
+         * The tab picker: choosing a tab clicks it in the (hidden) row of tabs, so everything
+         * a tab click did before still happens. The tab click keeps the picker in step.
+         */
+        configureTabPicker = function () {
+            $('#tabPicker').on('change', function () {
+                const $a = $(`#tabList li[data-tab-name='${$(this).val()}'] a`);
+                if ($a.length) $a.trigger('click');
+            });
+
+            // Hovering over the picker shows the selected tab's schedule description: the same
+            // popup the tabs showed (label as the title, formatted description below it).
+            // The list's own options can only show plain text, so each gets its label as a tooltip.
+            const selectedTab = () => $(`#tabList li[data-tab-name='${$('#tabPicker').val()}']`);
+            $('#tabPicker').popover({
+                html: true,
+                trigger: 'hover',
+                placement: 'bottom',
+                container: 'body',
+                title: function () {
+                    const $li = selectedTab();
+                    return $li.attr('data-original-title') || $li.attr('title') || '';
+                },
+                content: function () {
+                    const id = selectedTab().attr('data-description');
+                    return id ? ($(id).html() || '').trim() : '';
+                }
+            });
+            // Tabs without a description (MONITOR, OVERVIEW ...) show nothing.
+            $('#tabPicker').on('show.bs.popover', function (e) {
+                const $li = selectedTab();
+                const id = $li.attr('data-description');
+                const hasText = ($li.attr('data-original-title') || $li.attr('title') || '').trim() ||
+                                (id ? ($(id).html() || '').trim() : '');
+                if (!hasText) e.preventDefault();
+            });
+            // Out of the way while the list is open or a tab is being picked.
+            $('#tabPicker').on('mousedown change keydown', function () { $(this).popover('hide'); });
+
+            // The settings box opens just under its button, wherever the button is.
+            $('.setting-icon').on('click', function () {
+                const $page = $('#page-wrapper');
+                const top = $(this).offset().top - ($page.length ? $page.offset().top : 0) + $(this).outerHeight() + 8;
+                $('.setting-popup').css('top', `${Math.max(0, top)}px`);
+            });
+        },
+
+        /** Opens the current tab as a full page in a new browser tab. */
+        openTabInNewWindow = function () {
+            const tabName = $('#tabList li.active').attr('data-tab-name');
+            window.open(tabUrl(tabName, null, true), '_blank');
+        },
+
         init = function () {
 
             getMainProcesses();
@@ -991,6 +1018,7 @@ var dashboard = function () {
                 // Keep the address in step, so Refresh or a bookmark comes back to this tab.
                 window.history.replaceState(null, '', tabUrl(tabName));
                 setPageTitle(tabName);
+                $('#tabPicker').val(tabName);
 
                 showOrHideSettingAndRefreshIcons($this);
                 ajaxReq = 'ToCancelPrevReq';
@@ -1028,6 +1056,7 @@ var dashboard = function () {
             });
 
             configureDatabasePicker();
+            configureTabPicker();
 
             // Open the tab named in the address, if any.
             selectInitialTab();
@@ -1044,6 +1073,7 @@ var dashboard = function () {
         bindMiscEndPoints: bindMiscEndPoints,
         executeEndpoint: executeEndpoint,
         manualRefreshTab: manualRefreshTab,
+        openTabInNewWindow: openTabInNewWindow,
 
         closeSettingPopUp: closeSettingPopUp,
         saveSettings: saveSettings

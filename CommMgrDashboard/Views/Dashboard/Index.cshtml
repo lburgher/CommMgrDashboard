@@ -22,11 +22,11 @@
         @* Both clocks tick in the browser: local from this computer, database from the
            database's own time read when the page loaded. *@
         <div class="dashboard-clocks">
-            <div class="dashboard-date" title="This computer's time">
-                <i class="fa fa-clock-o"></i><span class="clock-label">Local time</span>
+            <div class="dashboard-date" id="localRow" title="This computer's time">
+                <i class="fa fa-clock-o"></i><span class="clock-label" id="localLabel">Local time</span>
                 <span id="localClock">@Model.CurrentDate</span>
             </div>
-            <div class="dashboard-date" title="The database's own clock, in @Model.DatabaseTimeLabel time">
+            <div class="dashboard-date" id="dbRow" title="The database's own clock, in @Model.DatabaseTimeLabel time">
                 <i class="fa fa-database"></i><span class="clock-label">Database time (@Model.DatabaseTimeLabel)</span>
                 @if (Model.DatabaseTime.HasValue)
                 {
@@ -62,6 +62,33 @@
                     }
                 </select>
                 <div class="target-server"><i class="fa fa-server"></i>@target?.Server</div>
+            </div>
+
+            @* The tab picker (replaces the row of tabs, which stays in the page, hidden, and does the work)
+               and the tab's buttons: open in a new browser tab, refresh, settings. *@
+            <div class="view-pick">
+                <select id="tabPicker" class="form-control form-control-sm" aria-label="Tab">
+                    <option value="MONITOR">MONITOR</option>
+                    <option value="OVERVIEW" selected>OVERVIEW</option>
+                    @foreach (var item in Model.CommLogs)
+                    {
+                        <option value="@item.LogType?.Trim()" title="@item.CRONTooltipLabel">@item.LogType</option>
+                    }
+                </select>
+                <div class="view-tools">
+                    <a class="view-tool" href="JavaScript:void(0);" onclick="dashboard.openTabInNewWindow();" title="Open this tab in a new browser tab">
+                        <i class="fa fa-external-link"></i>
+                    </a>
+                    <a class="view-tool refresh-icon tab-refresh" href="JavaScript:void(0);" onclick="dashboard.manualRefreshTab();" title="Refresh this tab">
+                        <span class="fa fa-refresh"></span>
+                    </a>
+                    <a class="view-tool setting-icon d-none" href="JavaScript:void(0);" title="Settings for this tab">
+                        <img class="loaded-settings" src="~/images/setting-icon.svg" alt="Settings" />
+                    </a>
+                    <a class="view-tool loading-settings d-none" title="Loading the settings">
+                        <span class="fa fa-circle-o-notch fa-spin"></span>
+                    </a>
+                </div>
             </div>
         </div>
 
@@ -116,25 +143,12 @@
     <div class="row">
         <div class="col-lg-12">
 
-            <div class="ibox-title top-setting">
-                <h5>Dashboard</h5>
-
-                <div>
-                    <button class="btn btn-danger" type="button" onclick="openMultiplePages()">Open Multiple</button>
-                    <a class="setting-icon" href="JavaScript:void(0);">
-                        <img class="loaded-settings" src="~/images/setting-icon.svg" alt="setting icon" />
-                    </a>
-                    <a class="loading-settings">
-                        <span class="refresh-icon rotate d-none"><span class="fa fa-refresh"></span></span>
-                    </a>
-                </div>
-            </div>
             <div class="ibox-content">
 
                 <div class="row input-full-width">
                     <div class="col-12">
                         <div class="tabs-container">
-                            <ul id="tabList" class="nav nav-tabs">
+                            <ul id="tabList" class="nav nav-tabs tabs-hidden">
                                 @{ int counter = 0; }
                                 <li class="queue" data-tab-name="MONITOR" onclick="dashboard.bindMiscEndPoints(this);"><a data-toggle="tab" href="#tab-11">MONITOR</a></li>
                                 <li class="active" data-tab-name="OVERVIEW"><a data-toggle="tab" href="#tab-1" class="has-refresh">OVERVIEW</a></li>
@@ -155,7 +169,6 @@
                                     counter++;
                                 }
                             </ul>
-                            <div class="refresh-icon" onclick="dashboard.manualRefreshTab();" data-toggle="tooltip" data-placement="bottom" title="Refresh current tab records"><span class="fa fa-refresh"></span></div>
                             @* MAIN PROCESS *@
                         <div class="tab-content">
                             @{ counter = 0;}
@@ -276,6 +289,24 @@
             const $db = $('#dbClock');
             const dbStart = $db.length ? new Date($db.attr('data-db-time')) : null;
             const gapMs = dbStart && !isNaN(dbStart) ? dbStart.getTime() - Date.now() : null;
+
+            // This computer's time zone, shown like the database's: "Eastern", "Pacific" ...
+            let zone = '';
+            try {
+                const part = new Intl.DateTimeFormat('en-US', { timeZoneName: 'long' })
+                    .formatToParts(new Date()).find(p => p.type === 'timeZoneName');
+                zone = part ? part.value.replace(/ (Standard|Daylight|Summer) Time$/, '').replace(/ Time$/, '') : '';
+            } catch (e) { }
+
+            // On the single page, when this computer and the database show the same time, one line is enough.
+            const same = gapMs !== null && Math.abs(gapMs) < 60000 && !(window.commMgr || {}).embed;
+            if (same) {
+                $('#dbRow').hide();
+                $('#localLabel').text(zone ? `Local and database time (${zone})` : 'Local and database time');
+                $('#localRow').attr('title', "This computer's time, which is also the database's time");
+            } else {
+                $('#localLabel').text(zone ? `Local time (${zone})` : 'Local time');
+            }
 
             const tick = () => {
                 $('#localClock').text(format(new Date()));
