@@ -43,6 +43,26 @@ one, two side by side, two stacked, three side by side, or four (two by two).
   and in the browser, so `/Dashboard/Panes` opens the way you left it.
 - Switching to fewer panes hides the extra ones without forgetting them; switching back brings them back.
 
+## Running it as a Windows service
+
+The dashboard can run in the background as the Windows service **CommMgr Dashboard**, so it is always there:
+the browser only opens and closes the page.
+
+- **Install, or update after a change:** double-click `Install or Update the Dashboard Service.cmd`.
+  It publishes the dashboard, copies it to `C:\Program Files\SQL Tools\CommMgrDashboard`, and starts the service.
+  The first time, it asks for your **Windows password** (not your PIN): the service logs on as you, so it can read
+  your SqlCatalog passwords and settings. Later runs don't ask again.
+- **Open it:** the **CommMgr Dashboard** shortcut (Start menu and Desktop), or http://localhost:5720.
+  If the service is stopped, the shortcut offers to start it.
+- **It starts with Windows**, before anyone signs in, and restarts itself if it stops unexpectedly.
+- **Problems** are logged in Event Viewer > Windows Logs > Application, source **CommMgrDashboard**.
+- **After changing your Windows password:** run `Install or Update the Dashboard Service.cmd -ChangeAccount`
+  from a Command Prompt in this folder, or the service can't log on.
+- **Remove it:** `Uninstall the Dashboard Service.cmd`. SqlCatalog's settings and your passwords stay.
+
+The service uses http://localhost:5720, so running from Visual Studio now uses http://localhost:5721 (and https://localhost:7720),
+and both can run at the same time.
+
 ## Settings
 
 In `appsettings.json`, under `Dashboard`:

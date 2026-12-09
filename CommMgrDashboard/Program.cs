@@ -2,9 +2,25 @@ using CommMgrDashboard.Controllers;
 using CommMgrDashboard.Data;
 using CommMgrDashboard.Infrastructure;
 using CommMgrDashboard.Services;
+using Microsoft.Extensions.Hosting.WindowsServices;
 using SqlCatalog;
 
-var builder = WebApplication.CreateBuilder(args);
+// The app runs two ways:
+//   - from Visual Studio or the command line, as before, and
+//   - as the Windows service "CommMgrDashboard" (installed by tools\Install-DashboardService.ps1),
+//     which keeps it running in the background; the browser only opens and closes the page.
+// A service starts in System32, so its files (appsettings.json, wwwroot, App_Data) are found beside the exe.
+var runningAsService = WindowsServiceHelpers.IsWindowsService();
+
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = runningAsService ? AppContext.BaseDirectory : null
+});
+
+// As a service: report start and stop to Windows, and log problems to the Windows Event Log
+// (Event Viewer > Windows Logs > Application, source "CommMgrDashboard").
+builder.Services.AddWindowsService(options => options.ServiceName = "CommMgrDashboard");
 
 // appsettings.Local.json can hold a single connection string (shown as "Local" in the
 // database picker). It is git-ignored and optional: databases normally come from SqlCatalog.
@@ -47,7 +63,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+// The service listens on http://localhost only (see the install script), so there is no https to redirect to.
+if (!runningAsService)
+    app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
