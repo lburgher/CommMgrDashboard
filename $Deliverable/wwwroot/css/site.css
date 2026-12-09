@@ -199,13 +199,22 @@
     margin-top: 10px;
 }
 
+/* Dashboard:ProtectedBanner in appsettings.json picks one of the three styles below (or Off). */
 .protected-banner {
-    background: repeating-linear-gradient(135deg, var(--db-color), var(--db-color) 14px, #a31f1f 14px, #a31f1f 28px);
+    background: var(--db-color);
     color: #fff;
     font-weight: 700;
     padding: 6px 15px;
     margin: 0 -15px;
 }
+
+    .protected-banner.banner-stripes {
+        background: repeating-linear-gradient(135deg, var(--db-color), var(--db-color) 14px, var(--banner-stripe, #a31f1f) 14px, var(--banner-stripe, #a31f1f) 28px);
+    }
+
+    .protected-banner.banner-subtle {
+        background: repeating-linear-gradient(135deg, transparent, transparent 14px, rgba(0, 0, 0, 0.12) 14px, rgba(0, 0, 0, 0.12) 28px), var(--db-color);
+    }
 
 .target-alert {
     margin: 10px 0 0 0;

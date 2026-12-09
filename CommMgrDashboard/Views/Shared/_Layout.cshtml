@@ -71,6 +71,7 @@
         window.commMgr = {
             db: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(target?.Key ?? ""))',
             label: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(target?.Label ?? ""))',
+            envLabel: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(target == null ? "" : target.EnvironmentLabel + (target.Copy > 0 ? $" PREV {target.Copy}" : "")))',
             isProtected: @(target?.Protected == true ? "true" : "false"),
             confirmOnProtected: @(DashboardOptions.Value.ConfirmOnProtected ? "true" : "false"),
             embed: @(embed ? "true" : "false")

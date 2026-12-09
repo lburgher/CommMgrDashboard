@@ -26,6 +26,18 @@ function dbQuery(prefix) {
     return db ? `${prefix}db=${encodeURIComponent(db)}` : '';
 }
 
+/**
+ * The browser tab's title: the dashboard tab first, then the database's environment,
+ * e.g. "OBM | LIVE PROD - CommMgr", so several open dashboards can be told apart.
+ */
+function setPageTitle(tabName) {
+    const cm = window.commMgr || {};
+    const parts = [];
+    if (tabName) parts.push(tabName);
+    if (cm.envLabel) parts.push(cm.envLabel);
+    document.title = parts.length ? `${parts.join(' | ')} - CommMgr` : 'CommMgr Dashboard';
+}
+
 function openMultiplePages() {
     const urlsToOpen = [
         '/Dashboard/Dynamic?key=VUE_CandidatesAwaitingOutCall',
@@ -978,6 +990,7 @@ var dashboard = function () {
 
                 // Keep the address in step, so Refresh or a bookmark comes back to this tab.
                 window.history.replaceState(null, '', tabUrl(tabName));
+                setPageTitle(tabName);
 
                 showOrHideSettingAndRefreshIcons($this);
                 ajaxReq = 'ToCancelPrevReq';
@@ -1018,6 +1031,7 @@ var dashboard = function () {
 
             // Open the tab named in the address, if any.
             selectInitialTab();
+            setPageTitle($('#tabList li.active').attr('data-tab-name'));
         };
 
     return {
