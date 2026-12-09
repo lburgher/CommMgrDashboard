@@ -8,21 +8,28 @@
 
 .app-navbar {
     display: flex;
-    align-items: baseline;
-    padding: 10px 20px;
+    align-items: center;
+    padding: 0 12px 0 0;
     margin-bottom: 0;
+    min-height: 0;
 }
 
-.app-brand {
-    font-size: 18px;
+/* A slimmer logo button than the theme's (it had 15px of padding above and below). */
+.top-navigation .navbar-brand.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    font-size: 16px;
+    line-height: 20px;
     font-weight: 600;
     color: #2f4050 !important;
 }
 
-    .app-brand .fa {
-        margin-right: 6px;
-        color: #1b6ec2;
-    }
+.app-logo {
+    width: 24px;
+    height: 24px;
+}
 
 .app-subtitle {
     color: #888;
@@ -135,7 +142,7 @@
    The colors come from SqlCatalog (colors.json, SqlSleuth's choices, or per environment). */
 
 .app-navbar {
-    border-top: 6px solid var(--db-color);
+    border-top: 4px solid var(--db-color);
 }
 
 .nav-target {
@@ -250,6 +257,20 @@
 
 .app-views {
     margin-left: 24px;
+    display: flex;
+    align-items: center;
+}
+
+/* Everything in the top bar on one centre line (the theme lifts some text). */
+.app-navbar > *,
+.app-views a,
+.app-subtitle {
+    align-self: center;
+    line-height: 20px;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
     .app-views a {
